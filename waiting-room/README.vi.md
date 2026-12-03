@@ -64,7 +64,7 @@ Ai vào được: chủ sở hữu ứng dụng và các thành viên trong nhó
 | `ADMIN_ROLE` | `operator` (mặc định) hoặc `viewer`. Thành viên nhóm là viewer thì luôn chỉ được xem |
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | Tùy chọn: dùng Cloudflare Access thay cho đăng nhập Hibira. Team domain của bạn (`acme.cloudflareaccess.com`) và AUD tag của ứng dụng Access. Ai được Access cho qua đều nhận `ADMIN_ROLE` |
 
-Với Cloudflare Access, nhân viên không cần tài khoản hibira.io, nhưng hãy đặt ứng dụng Access lên đường dẫn của bảng trước. Khung giờ bảo trì và các cài đặt phòng chờ khác vẫn chỉnh trong cổng quản lý.
+Với Cloudflare Access, nhân viên không cần tài khoản hibira.io, nhưng hãy đặt ứng dụng Access lên đường dẫn của bảng trước.
 
 ## Nên biết
 

@@ -64,7 +64,7 @@ Worker は自分のドメインで待合室のライブ操作パネルも提供�
 | `ADMIN_ROLE` | `operator`（既定）または `viewer`。チームの viewer はどちらでも閲覧のみ |
 | `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD` | 任意：Hibira サインインの代わりに Cloudflare Access を使います。チームドメイン（`acme.cloudflareaccess.com`）と Access アプリケーションの AUD タグ。Access が通した人は全員 `ADMIN_ROLE` になります |
 
-Cloudflare Access を使う場合、スタッフに hibira.io アカウントは不要です。先にパネルのパスへ Access アプリケーションを設定してください。メンテナンス時間などその他の待合室設定はポータルで行います。
+Cloudflare Access を使う場合、スタッフに hibira.io アカウントは不要です。先にパネルのパスへ Access アプリケーションを設定してください。
 
 ## 知っておくと便利なこと
 

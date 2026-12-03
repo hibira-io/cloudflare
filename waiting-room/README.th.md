@@ -64,7 +64,7 @@ Worker ยังให้บริการแผงควบคุมห้อ�
 | `ADMIN_ROLE` | `operator` (ค่าเริ่มต้น) หรือ `viewer` สมาชิกทีมที่เป็น viewer ดูได้อย่างเดียวเสมอ |
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | ไม่บังคับ: ใช้ Cloudflare Access แทนการลงชื่อเข้าใช้ด้วย Hibira ใส่ team domain (`acme.cloudflareaccess.com`) และ AUD tag ของแอปพลิเคชัน Access ทุกคนที่ Access ให้ผ่านจะได้ `ADMIN_ROLE` |
 
-เมื่อใช้ Cloudflare Access พนักงานไม่ต้องมีบัญชี hibira.io แต่ต้องตั้งแอปพลิเคชัน Access บนพาธของแผงก่อน ช่วงบำรุงรักษาและการตั้งค่าห้องรออื่นๆ ยังทำในพอร์ทัล
+เมื่อใช้ Cloudflare Access พนักงานไม่ต้องมีบัญชี hibira.io แต่ต้องตั้งแอปพลิเคชัน Access บนพาธของแผงก่อน
 
 ## ควรรู้
 

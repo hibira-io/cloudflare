@@ -94,8 +94,7 @@ the member's email.
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | Optional: use Cloudflare Access instead of Hibira sign-in. Your team domain (`acme.cloudflareaccess.com`) and the Access application's AUD tag. Everyone Access lets in gets `ADMIN_ROLE` |
 
 With Cloudflare Access, staff need no hibira.io account: put an Access
-application on the panel's path first. Maintenance windows and the other
-room settings stay in the portal.
+application on the panel's path first.
 
 ## Good to know
 

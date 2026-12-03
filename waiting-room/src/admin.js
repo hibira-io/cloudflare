@@ -20,6 +20,7 @@ const OAUTH_COOKIE = '__Host-hibira_admin_oauth';
 const SESSION_SECONDS = 8 * 60 * 60;
 const CLIENT_NAME = 'Waiting room control panel';
 const enc = new TextEncoder();
+const MARK = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="16" r="2.6" fill="currentColor" stroke="none"/><path d="M16 22a6 6 0 0 1 0-12"/><path d="M16 26a10 10 0 0 1 0-20"/><path d="M16 30.2a14.2 14.2 0 0 1 0-28.4"/><path d="M19.86 11.4a6 6 0 0 1 0 9.2"/><path d="M22.43 8.34a10 10 0 0 1 0 15.32"/><path d="M25.13 5.12a14.2 14.2 0 0 1 0 21.76"/></svg>';
 
 export function readAdmin(env) {
   const path = trimSlashes(String(env.ADMIN_PATH || '').trim());
@@ -154,7 +155,7 @@ function panelPage(admin, room, who, canSignOut) {
   const nonce = randomToken();
   const lang = room.lang ? ` data-lang="${esc(room.lang)}"` : '';
   const out = canSignOut ? ` · <a href="${esc(admin.path)}/logout">Sign out</a>` : '';
-  const body = `<header><strong>Waiting room · ${esc(room.room)}</strong><span>${esc(who)}${out}</span></header>
+  const body = `<header><span class="title">${MARK}<strong>Hibira waiting room</strong><span class="room">${esc(room.room)}</span></span><span class="who">${esc(who)}${out}</span></header>
 <div data-hibira-waiting-room data-url="${esc(admin.path)}/sign-in"${lang}></div>
 <script src="${esc(admin.hibira)}/embed/waiting-room/v1.js" async></script>`;
   const csp = `default-src 'none'; script-src ${admin.hibira}; frame-src 'self' ${admin.hibira}; style-src 'nonce-${nonce}'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
@@ -259,13 +260,15 @@ function page(status, title, body, headers = {}) {
 function html(status, title, body, nonce, headers) {
   const doc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>
 <style nonce="${nonce}">
-:root{color-scheme:light dark;--page:#faf9f7;--ink:#151514;--muted:#6f6d66;--border:#e2e0db}
-@media (prefers-color-scheme:dark){:root{--page:#0f0f10;--ink:#f3f2ef;--muted:#9a9890;--border:#313135}}
+:root{color-scheme:light dark;--page:#faf9f7;--ink:#151514;--muted:#6f6d66;--border:#e2e0db;--brand:#e5484d}
+@media (prefers-color-scheme:dark){:root{--page:#0f0f10;--ink:#f3f2ef;--muted:#9a9890;--border:#313135;--brand:#ff6369}}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.6 system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif}
-header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto;padding:16px;border-bottom:1px solid var(--border)}
-header span{color:var(--muted)}a{color:inherit}
+header{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto;padding:12px 16px;border-bottom:2px solid var(--brand)}
+.title{display:inline-flex;align-items:center;gap:8px;min-width:0}.title svg{width:24px;height:24px;flex:none;color:var(--brand)}
+.room{color:var(--muted);overflow-wrap:anywhere}.who{color:var(--muted);overflow-wrap:anywhere}a{color:inherit}
+@media (max-width:520px){header{padding:10px 12px}.title strong{font-size:15px}[data-hibira-waiting-room]{padding:8px 0}}
 [data-hibira-waiting-room]{max-width:1100px;margin:0 auto;padding:16px}
-main{max-width:440px;margin:15vh auto 0;padding:0 16px;text-align:center}
+main{max-width:440px;margin:15vh auto 0;padding:0 16px;text-align:center}main a{color:var(--brand);font-weight:600}
 </style></head><body>${body}</body></html>`;
   return new Response(doc, {
     status,

@@ -64,7 +64,7 @@ Worker는 내 도메인에서 대기실의 실시간 컨트롤 패널도 제공�
 | `ADMIN_ROLE` | `operator`(기본) 또는 `viewer`. 팀의 viewer는 어느 쪽이든 보기만 가능 |
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | 선택: Hibira 로그인 대신 Cloudflare Access를 사용합니다. 팀 도메인(`acme.cloudflareaccess.com`)과 Access 애플리케이션의 AUD 태그. Access를 통과한 모든 사람은 `ADMIN_ROLE`을 받습니다 |
 
-Cloudflare Access를 쓰면 직원에게 hibira.io 계정이 필요 없습니다. 먼저 패널 경로에 Access 애플리케이션을 설정하세요. 점검 시간 등 다른 대기실 설정은 포털에서 합니다.
+Cloudflare Access를 쓰면 직원에게 hibira.io 계정이 필요 없습니다. 먼저 패널 경로에 Access 애플리케이션을 설정하세요.
 
 ## 알아두면 좋은 점
 

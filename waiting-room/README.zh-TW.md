@@ -64,7 +64,7 @@ Worker 也能在你自己的網域上提供等候室的即時控制台：人數�
 | `ADMIN_ROLE` | `operator`（預設）或 `viewer`。團隊裡的 viewer 不管怎麼設都只能看 |
 | `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD` | 選填：改用 Cloudflare Access 代替 Hibira 登入。填你的 team domain（`acme.cloudflareaccess.com`）和 Access 應用程式的 AUD tag。Access 放行的人都拿到 `ADMIN_ROLE` |
 
-用 Cloudflare Access 時，員工不需要 hibira.io 帳號，但要先在控制台的路徑上設好 Access 應用程式。維護時段和其他等候室設定仍在後台調整。
+用 Cloudflare Access 時，員工不需要 hibira.io 帳號，但要先在控制台的路徑上設好 Access 應用程式。
 
 ## 小提醒
 
