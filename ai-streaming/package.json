@@ -1,0 +1,22 @@
+{
+  "name": "hibira-ai-streaming",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI chat answers streamed over Hibira channels from a Cloudflare Worker: resumable, multi-tab, and they keep going after the tab closes",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --import ./test/register.js --test test/*.test.js"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.113",
+    "@ai-sdk/openai": "^4.0.128",
+    "@hibira-io/ai-sdk": "^0.1.0",
+    "ai": "^7.0.188",
+    "workers-ai-provider": "^4.0.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
