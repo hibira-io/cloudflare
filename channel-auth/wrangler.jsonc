@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hibira-channel-auth",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Your Hibira app key (the app page at hibira.io). The secret is the
+    // HIBIRA_SECRET secret: npx wrangler secret put HIBIRA_SECRET
+    "HIBIRA_KEY": "",
+    // Your login provider's public keys (Clerk, Auth0, Supabase, Firebase...).
+    // For a shared HS256 secret, leave this empty and set the JWT_SECRET secret.
+    "JWKS_URL": "",
+    // Optional: the iss and aud your tokens must carry.
+    "JWT_ISSUER": "",
+    "JWT_AUDIENCE": "",
+    // Channels a signed-in user may join. {id} is the user's ID, {claim} any
+    // token claim (dots for nested ones), * matches anything.
+    "CHANNELS": "private-user-{id},presence-*",
+    // Token claims other members see in presence channels; name=path renames.
+    "USER_INFO": "name,picture",
+    // Sites that may call this Worker, comma-separated; * allows any.
+    "ALLOWED_ORIGINS": "*"
+  }
+}
