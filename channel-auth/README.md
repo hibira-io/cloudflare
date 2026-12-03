@@ -1,5 +1,7 @@
 # Hibira channel auth as a Cloudflare Worker
 
+**English** · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [ไทย](README.th.md) · [Tiếng Việt](README.vi.md)
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/channel-auth)
 
 Private and presence channels on [Hibira](https://hibira.io) need an auth
@@ -74,12 +76,15 @@ Your connections and messages count against your Hibira plan as usual.
 | Auth0 | `https://YOUR-TENANT.auth0.com/.well-known/jwks.json` | `https://YOUR-TENANT.auth0.com/` | Your API identifier |
 | Supabase | `https://PROJECT.supabase.co/auth/v1/.well-known/jwks.json` | `https://PROJECT.supabase.co/auth/v1` | `authenticated` |
 | Firebase | `https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com` | `https://securetoken.google.com/PROJECT-ID` | `PROJECT-ID` |
+| Cloudflare Access | `https://TEAM.cloudflareaccess.com/cdn-cgi/access/certs` | `https://TEAM.cloudflareaccess.com` | Your application's AUD tag |
 | Your own server | Its JWKS address, or set the `JWT_SECRET` secret for HS256 tokens | | |
 
 RS256, ES256 and HS256 tokens are accepted, and `exp` is required. Supabase
 projects that still use the legacy JWT secret: leave `JWKS_URL` empty and
 `npx wrangler secret put JWT_SECRET`. Supabase keeps the name under
 `user_metadata`, so set `USER_INFO` to `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`.
+
+With Cloudflare Access, put the Worker on a route under the protected hostname, such as `admin.example.com/pusher/*`. Access sends the token in the `Cf-Access-Jwt-Assertion` header itself, so the client needs no `headersProvider`.
 
 ## Channel rules
 
@@ -127,7 +132,3 @@ npx wrangler deploy
   subscription to a private or presence channel is one request.
 - **Custom domain.** In the Worker's **Settings → Domains & Routes** you can
   give it an address on your own domain, such as `auth.example.com`.
-
-## 中文摘要
-
-私人頻道和 presence 頻道需要一個驗證端點，用 app secret 幫訂閱簽名。這個 Worker 就是那個端點，部署在你自己的 Cloudflare 帳號，適合沒有後端的網站和 App（靜態網站、Jamstack、Webflow、Framer、用 Clerk／Auth0／Supabase／Firebase 登入的手機 App）。按 **Deploy to Cloudflare**，填入 `HIBIRA_KEY`、`HIBIRA_SECRET`、登入服務的 `JWKS_URL`，再用 `CHANNELS` 設定規則（預設：使用者只能加入自己的 `private-user-{id}` 和任何 `presence-` 頻道）。前端在 pusher-js 的 `channelAuthorization` 和 `userAuthentication` 帶上登入 token 即可。Worker 只驗證和簽名，不存任何資料；secret 不會離開 Cloudflare。沒有登入的小遊戲可以開 `ALLOW_GUESTS`。

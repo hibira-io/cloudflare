@@ -196,3 +196,15 @@ test('Auth0-style IDs and nested claims', async () => {
   const pres = await worker.fetch(post('/pusher/auth', { socket_id: '1.2', channel_name: 'presence-team' }, { token }), env);
   assert.deepEqual(JSON.parse((await pres.json()).channel_data), { user_id: 'auth0|abc', user_info: { name: 'Lin' } });
 });
+
+test('Cloudflare Access assertion header is accepted', async () => {
+  const key = await rsaKeys('acc');
+  jwksBody = { keys: [key.jwk] };
+  const token = await sign('RS256', key, { sub: 'acc-1', email: 'a@example.com', exp: exp() });
+  const req = new Request('https://auth.example.com/pusher/auth', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', 'cf-access-jwt-assertion': token },
+    body: new URLSearchParams({ socket_id: '1.2', channel_name: 'private-user-acc-1' }),
+  });
+  assert.equal((await worker.fetch(req, jwksEnv)).status, 200);
+});
