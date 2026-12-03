@@ -53,3 +53,4 @@ npx wrangler deploy
 - **整理番号ごとに注文は 1 件。** パスにはチケット ID が入っています。オリジンは `hibira_wr_<room>` Cookie を受け取るので、[`verifyPass()`](https://github.com/hibira-io/waiting-room#readme) や `POST /apps/APP_ID/waiting_rooms/ROOM/verify` で確認し、同じチケット ID の 2 件目の注文を断れます。
 - **オリジンは Cloudflare の後ろに。** 確認はエッジで行うため、オリジンに直接アクセスできる訪問者は素通りできます。ホスト名はプロキシ（オレンジの雲）にし、可能ならオリジンでは Cloudflare の IP だけを許可してください。
 - **費用。** Workers の無料プランは 1 日 10 万リクエストまでで、数えるのは保護ルートのリクエストだけです。並んでいる訪問者は、ゲートがどこにあっても通常どおり Hibira の待合室プランにカウントされます。
+- **セットアップ状況のページ。** `HIBIRA_KEY` と `HIBIRA_SECRET` を設定するまで、保護したルートにはエラーの代わりに、訪問者の言語で足りない設定を示すページが表示されます（値は表示されません）。

@@ -208,3 +208,112 @@ test('Cloudflare Access assertion header is accepted', async () => {
   });
   assert.equal((await worker.fetch(req, jwksEnv)).status, 200);
 });
+
+function publish(body, { token, origin } = {}) {
+  const headers = { 'content-type': 'application/json' };
+  if (token) headers.authorization = `Bearer ${token}`;
+  if (origin) headers.origin = origin;
+  return new Request('https://auth.example.com/publish', { method: 'POST', headers, body: JSON.stringify(body) });
+}
+
+function captureHibira() {
+  const calls = [];
+  const jwks = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).startsWith('https://ws.hibira.io/')) {
+      calls.push({ url: new URL(url), body: init.body });
+      return new Response('{}', { status: 200 });
+    }
+    return jwks(url, init);
+  };
+  return calls;
+}
+
+const publishEnv = { ...jwksEnv, HIBIRA_APP_ID: '42', PUBLISH: 'presence-room-*,private-user-{id}', PUBLISH_EVENTS: 'message,reaction' };
+
+test('publish is off until PUBLISH is set', async () => {
+  const res = await worker.fetch(publish({ channel: 'presence-room-a', event: 'message', data: {} }), jwksEnv);
+  assert.equal(res.status, 404);
+});
+
+test('publish sends a signed event with the sender stamped from the token', async () => {
+  const key = await rsaKeys();
+  jwksBody = { keys: [key.jwk] };
+  const calls = captureHibira();
+  const token = await sign('RS256', key, { sub: 'user_42', name: 'Mei', exp: exp() });
+  const res = await worker.fetch(publish({ channel: 'presence-room-a', event: 'message', data: { text: 'hi', sender: { id: 'admin' } }, socket_id: '1.2' }, { token }), publishEnv);
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 1);
+  const { url, body } = calls[0];
+  assert.equal(url.pathname, '/apps/42/events');
+  const sent = JSON.parse(body);
+  assert.deepEqual(sent.channels, ['presence-room-a']);
+  assert.equal(sent.name, 'message');
+  assert.equal(sent.socket_id, '1.2');
+  assert.deepEqual(JSON.parse(sent.data), { text: 'hi', sender: { id: 'user_42', name: 'Mei' } });
+
+  const { createHash, createHmac } = await import('node:crypto');
+  assert.equal(url.searchParams.get('body_md5'), createHash('md5').update(body).digest('hex'));
+  const params = [...url.searchParams].filter(([k]) => k !== 'auth_signature').sort(([a], [b]) => a.localeCompare(b));
+  const query = params.map(([k, v]) => `${k}=${v}`).join('&');
+  assert.equal(url.searchParams.get('auth_signature'), createHmac('sha256', SECRET).update(`POST\n/apps/42/events\n${query}`).digest('hex'));
+});
+
+test('publish refuses other channels, events, bad data and missing login', async () => {
+  const key = await rsaKeys();
+  jwksBody = { keys: [key.jwk] };
+  const calls = captureHibira();
+  const token = await sign('RS256', key, { sub: 'user_42', exp: exp() });
+  const status = async (body, opts = { token }) => (await worker.fetch(publish(body, opts), publishEnv)).status;
+  assert.equal(await status({ channel: 'private-user-someone', event: 'message', data: {} }), 403);
+  assert.equal(await status({ channel: 'private-user-user_42', event: 'delete-all', data: {} }), 403);
+  assert.equal(await status({ channel: 'presence-room-a', event: 'pusher:subscribe', data: {} }), 400);
+  assert.equal(await status({ channel: 'presence-room-a', event: 'client-typing', data: {} }), 400);
+  assert.equal(await status({ channel: 'presence-room-a', event: 'message', data: 'text' }), 400);
+  assert.equal(await status({ channel: 'presence-room-a', event: 'message', data: { t: 'x'.repeat(11000) } }), 413);
+  assert.equal(await status({ channel: 'presence-room-a', event: 'message', data: {} }, {}), 401);
+  assert.equal(calls.length, 0);
+  assert.equal(await status({ channel: 'private-user-user_42', event: 'reaction', data: { emoji: '👍' } }), 200);
+});
+
+test('publish needs HIBIRA_APP_ID and honours the rate limit', async () => {
+  const key = await rsaKeys();
+  jwksBody = { keys: [key.jwk] };
+  captureHibira();
+  const token = await sign('RS256', key, { sub: 'user_42', exp: exp() });
+  const body = { channel: 'presence-room-a', event: 'message', data: {} };
+  assert.equal((await worker.fetch(publish(body, { token }), { ...publishEnv, HIBIRA_APP_ID: '' })).status, 500);
+  const keys = [];
+  const PUBLISHES = { limit: async ({ key }) => { keys.push(key); return { success: false }; } };
+  assert.equal((await worker.fetch(publish(body, { token }), { ...publishEnv, PUBLISHES })).status, 429);
+  assert.deepEqual(keys, ['user_42']);
+});
+
+test('guests can publish only where the rules allow', async () => {
+  const calls = captureHibira();
+  const env = { HIBIRA_KEY: KEY, HIBIRA_SECRET: SECRET, HIBIRA_APP_ID: '42', ALLOW_GUESTS: 'true', PUBLISH: 'presence-room-*' };
+  const ok = await worker.fetch(publish({ channel: 'presence-room-a', event: 'vote', data: { pick: 2 }, user_id: 'p1', name: 'Kai' }), env);
+  assert.equal(ok.status, 200);
+  assert.deepEqual(JSON.parse(JSON.parse(calls[0].body).data), { pick: 2, sender: { id: 'guest-p1', name: 'Kai' } });
+  const no = await worker.fetch(publish({ channel: 'private-user-p1', event: 'vote', data: {}, user_id: 'p1' }), env);
+  assert.equal(no.status, 403);
+});
+
+test('the Worker address shows a branded setup page in the visitor language', async () => {
+  const get = (env, lang = 'en') => worker.fetch(new Request('https://auth.example.com/', { headers: { 'accept-language': lang } }), env);
+  const ready = await get(jwksEnv);
+  assert.equal(ready.status, 200);
+  const html = await ready.text();
+  assert.match(html, /This Worker is running/);
+  assert.match(html, /https:\/\/auth\.example\.com\/pusher\/auth/);
+  assert.doesNotMatch(html, new RegExp(SECRET));
+  assert.doesNotMatch(html, /\/publish</);
+
+  const todo = await get({ HIBIRA_KEY: KEY, PUBLISH: 'presence-*' }, 'zh-TW,zh;q=0.9');
+  assert.equal(todo.status, 500);
+  const zh = await todo.text();
+  assert.match(zh, /設定還沒完成/);
+  assert.match(zh, /HIBIRA_APP_ID/);
+  assert.match(zh, /README\.zh-TW\.md/);
+  assert.match(await (await get(jwksEnv, 'ja-JP')).text(), /lang="ja"/);
+});

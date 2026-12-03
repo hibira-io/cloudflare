@@ -6,7 +6,7 @@
 
 | テンプレート | 内容 | デプロイ |
 | --- | --- | --- |
-| [`channel-auth`](channel-auth/README.ja.md) | プライベート・プレゼンスチャンネルとユーザーサインインの認証エンドポイント。既存のログインサービス（Clerk、Auth0、Supabase、Firebase）が発行する JWT をそのまま使います。バックエンドのないサイトやアプリ向けです。 | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/channel-auth) |
+| [`channel-auth`](channel-auth/README.ja.md) | プライベート・プレゼンスチャンネルとユーザーサインインの認証エンドポイント。既存のログインサービス（Clerk、Auth0、Supabase、Firebase）が発行する JWT をそのまま使います。バックエンドのないサイトやアプリ向けで、ログインユーザーからのメッセージ送信にも使えます。 | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/channel-auth) |
 | [`waiting-room`](waiting-room/README.ja.md) | Cloudflare を通るどのサイトの前にも置ける仮想待合室。コードの変更は不要です。[`@hibira-io/waiting-room`](https://github.com/hibira-io/waiting-room) を使っています。 | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/waiting-room) |
 | [`ai-streaming`](ai-streaming/README.ja.md) | Workers AI、Anthropic、OpenAI 互換モデルの回答をチャンネルでストリーミング。タブを閉じても最後まで書かれ、すべてのタブに届き、再読み込み後も続きから表示します。[`useChat()`](https://ai-sdk.dev) と [`@hibira-io/ai-sdk`](https://github.com/hibira-io/ai-sdk) 向け。 | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/ai-streaming) |
 

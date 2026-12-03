@@ -53,3 +53,4 @@ npx wrangler deploy
 - **대기 번호당 주문 하나.** 패스에는 티켓 ID가 들어 있습니다. 원본은 `hibira_wr_<room>` 쿠키를 받으므로 [`verifyPass()`](https://github.com/hibira-io/waiting-room#readme) 또는 `POST /apps/APP_ID/waiting_rooms/ROOM/verify`로 확인하고 같은 티켓 ID의 두 번째 주문을 거절할 수 있습니다.
 - **원본은 Cloudflare 뒤에.** 확인은 엣지에서 하므로 원본에 직접 접근할 수 있는 방문자는 건너뛸 수 있습니다. 호스트 이름을 프록시(주황색 구름)로 두고, 가능하면 원본에서 Cloudflare IP만 허용하세요.
 - **비용.** Workers 무료 요금제는 하루 10만 요청까지이며, 보호된 경로의 요청만 셉니다. 대기 중인 방문자는 게이트가 어디에 있든 평소처럼 Hibira 대기실 요금제에 포함됩니다.
+- **설정 상태 페이지.** `HIBIRA_KEY`와 `HIBIRA_SECRET`을 설정하기 전에는 보호된 경로에 오류 대신, 방문자 언어로 빠진 설정을 알려 주는 페이지가 나옵니다(값은 보여 주지 않습니다).

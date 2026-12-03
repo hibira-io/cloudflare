@@ -62,8 +62,9 @@ test('cloudflare worker', async () => {
     assert.equal(await (await worker.fetch(new Request('https://shop.example.com/drop', { headers: { cookie: 'hibira_wr_presale=' + pass } }), rotated)).text(), 'origin');
 
     const unset = await worker.fetch(new Request('https://shop.example.com/drop'), { ...env, HIBIRA_SECRET: '' });
-    assert.equal(unset.status, 500);
+    assert.equal(unset.status, 503);
     assert.match(await unset.text(), /HIBIRA_SECRET/);
+    assert.match(await (await worker.fetch(new Request('https://shop.example.com/', { headers: { 'accept-language': 'ko' } }), { ...env, HIBIRA_KEY: '' })).text(), /설정이 아직 끝나지 않았습니다/);
   } finally {
     globalThis.fetch = realFetch;
   }

@@ -33,8 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Shared auth module is the same in every template
-        run: for f in */src/auth.js; do cmp channel-auth/src/auth.js "$f"; done
+      - name: Shared modules are the same in every template
+        run: for m in auth page; do for f in */src/$m.js; do cmp channel-auth/src/$m.js "$f"; done; done
       - name: Every README in 7 languages
         run: |
           missing=0

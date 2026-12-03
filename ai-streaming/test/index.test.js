@@ -162,3 +162,11 @@ test('trigger signs like the Pusher HTTP API', async () => {
   const want = createHmac('sha256', 'secret').update(`POST\n/apps/42/events\n${params}`).digest('hex');
   assert.equal(url.searchParams.get('auth_signature'), want);
 });
+
+test('the Worker address shows the setup page', async () => {
+  const res = await worker.fetch(new Request('https://chat.example.com/', { headers: { 'accept-language': 'vi' } }), { HIBIRA_KEY: 'k' });
+  assert.equal(res.status, 500);
+  const html = await res.text();
+  assert.match(html, /Chưa cài đặt xong/);
+  assert.match(html, /HIBIRA_APP_ID/);
+});

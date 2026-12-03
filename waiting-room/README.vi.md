@@ -53,3 +53,4 @@ npx wrangler deploy
 - **Mỗi số thứ tự một đơn hàng.** Pass có ticket ID. Máy chủ gốc nhận cookie `hibira_wr_<room>` và có thể kiểm tra bằng [`verifyPass()`](https://github.com/hibira-io/waiting-room#readme) hoặc `POST /apps/APP_ID/waiting_rooms/ROOM/verify`, rồi từ chối đơn hàng thứ hai cùng ticket ID.
 - **Giữ máy chủ gốc sau Cloudflare.** Việc kiểm tra diễn ra ở edge, nên khách truy cập thẳng máy chủ gốc sẽ bỏ qua được. Bật proxy cho hostname (đám mây cam) và nếu được, chỉ cho phép IP của Cloudflare ở máy chủ gốc.
 - **Chi phí.** Gói miễn phí của Workers có 100.000 yêu cầu mỗi ngày, và chỉ tính yêu cầu trên route được bảo vệ. Khách đang xếp hàng vẫn được tính vào gói phòng chờ Hibira như bình thường, dù cổng đặt ở đâu.
+- **Trang trạng thái cài đặt.** Cho tới khi đặt `HIBIRA_KEY` và `HIBIRA_SECRET`, các route được bảo vệ hiện một trang trạng thái theo ngôn ngữ của khách thay vì báo lỗi, liệt kê các mục còn thiếu (không hiện giá trị).

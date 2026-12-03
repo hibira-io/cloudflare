@@ -3,7 +3,10 @@
   "name": "hibira-channel-auth",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Optional: at most 20 messages a minute per user through /publish.
+  "ratelimits": [{ "name": "PUBLISHES", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }],
   "vars": {
     // Your Hibira app key (the app page at hibira.io). The secret is the
     // HIBIRA_SECRET secret: npx wrangler secret put HIBIRA_SECRET
@@ -20,6 +23,13 @@
     // Token claims other members see in presence channels; name=path renames.
     "USER_INFO": "name,picture",
     // Sites that may call this Worker, comma-separated; * allows any.
-    "ALLOWED_ORIGINS": "*"
+    "ALLOWED_ORIGINS": "*",
+    // Optional: lets signed-in visitors send events through POST /publish.
+    // Channels they may send to, same rules as CHANNELS; empty turns it off.
+    "PUBLISH": "",
+    // Event names they may send, comma-separated; * matches anything.
+    "PUBLISH_EVENTS": "*",
+    // Your Hibira app ID, needed only for PUBLISH.
+    "HIBIRA_APP_ID": ""
   }
 }
