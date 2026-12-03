@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hibira-ai-streaming",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Workers AI, for MODEL names that start with @cf/.
+  "ai": { "binding": "AI" },
+  // One Durable Object per chat: it runs the model and keeps the conversation.
+  "durable_objects": { "bindings": [{ "name": "CHAT", "class_name": "ChatRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChatRoom"] }],
+  // At most 10 questions a minute per user.
+  "ratelimits": [{ "name": "RUNS", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
+  "vars": {
+    // Your Hibira app ID and key (the app page at hibira.io). The secret is the
+    // HIBIRA_SECRET secret: npx wrangler secret put HIBIRA_SECRET
+    "HIBIRA_APP_ID": "",
+    "HIBIRA_KEY": "",
+    // Your login provider's public keys; for a shared HS256 secret leave this
+    // empty and set the JWT_SECRET secret.
+    "JWKS_URL": "",
+    "JWT_ISSUER": "",
+    "JWT_AUDIENCE": "",
+    // @cf/... (Workers AI, no key needed), anthropic/... (ANTHROPIC_API_KEY
+    // secret) or openai/... (OPENAI_API_KEY secret, OPENAI_BASE_URL for any
+    // OpenAI-compatible API).
+    "MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "SYSTEM_PROMPT": "You are a helpful assistant.",
+    // Sites that may call this Worker, comma-separated; * allows any.
+    "ALLOWED_ORIGINS": "*"
+  }
+}
