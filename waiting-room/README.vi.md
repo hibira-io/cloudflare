@@ -48,6 +48,7 @@ npx wrangler deploy
 
 ## Nên biết
 
+- **Bảo trì và mở lại.** Cứ để Worker nguyên trong lúc bảo trì theo kế hoạch: đặt khung giờ bảo trì cho phòng trong cổng, hàng đợi sẽ đứng yên, khách giữ nguyên chỗ và trang chờ hiển thị thời điểm mở lại. Chế độ làm nóng bắt đầu hàng đợi ở một phần mười tốc độ khi mở lại rồi tăng dần đến tốc độ đầy đủ. Worker không cần thay đổi gì.
 - **Đổi secret.** Trong lúc đổi secret của ứng dụng, đặt giá trị cũ vào `HIBIRA_PREVIOUS_SECRET` (`npx wrangler secret put HIBIRA_PREVIOUS_SECRET`) để các pass ký trước khi đổi vẫn dùng được. Xóa đi sau khi xong.
 - **Mỗi số thứ tự một đơn hàng.** Pass có ticket ID. Máy chủ gốc nhận cookie `hibira_wr_<room>` và có thể kiểm tra bằng [`verifyPass()`](https://github.com/hibira-io/waiting-room#readme) hoặc `POST /apps/APP_ID/waiting_rooms/ROOM/verify`, rồi từ chối đơn hàng thứ hai cùng ticket ID.
 - **Giữ máy chủ gốc sau Cloudflare.** Việc kiểm tra diễn ra ở edge, nên khách truy cập thẳng máy chủ gốc sẽ bỏ qua được. Bật proxy cho hostname (đám mây cam) và nếu được, chỉ cho phép IP của Cloudflare ở máy chủ gốc.

@@ -65,6 +65,11 @@ For local testing, put `HIBIRA_SECRET=...` in `.dev.vars` and run
 
 ## Good to know
 
+- **Maintenance and reopening.** Leave the Worker in place during planned
+  maintenance: set a maintenance window on the room in the portal and the line
+  holds still while visitors keep their place, and the waiting page shows when
+  you are back. A warm-up starts the line at a tenth of the pace when it moves
+  again and climbs to full speed. Nothing changes in the Worker.
 - **Secret rotation.** While you rotate the app secret, add the old one as
   `HIBIRA_PREVIOUS_SECRET` (`npx wrangler secret put HIBIRA_PREVIOUS_SECRET`)
   so passes signed before the rotation keep working. Remove it afterwards.

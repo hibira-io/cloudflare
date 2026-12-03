@@ -48,6 +48,7 @@ npx wrangler deploy
 
 ## 小提醒
 
+- **維護與重新開放。** 計畫性維護時 Worker 不用動：在後台替等候室設定維護時段，隊伍會停住、訪客保留位置，等候頁會顯示恢復時間。搭配暖機，重新開放時先用十分之一的速度放行，再慢慢加到全速。Worker 完全不用改。
 - **更換 secret。** 更換 app secret 期間，把舊的設成 `HIBIRA_PREVIOUS_SECRET`（`npx wrangler secret put HIBIRA_PREVIOUS_SECRET`），更換前簽發的 pass 才能繼續使用。換完再刪掉。
 - **一個號碼一張訂單。** pass 裡有票號（ticket ID）。原站會收到 `hibira_wr_<room>` cookie，可以用 [`verifyPass()`](https://github.com/hibira-io/waiting-room#readme) 或 `POST /apps/APP_ID/waiting_rooms/ROOM/verify` 檢查，再拒絕同一個票號的第二張訂單。
 - **原站要藏在 Cloudflare 後面。** 檢查是在邊緣做的，能直接連到原站的訪客就能繞過。主機名稱要開代理（橘色雲朵），可以的話原站只接受 Cloudflare 的 IP。

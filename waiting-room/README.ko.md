@@ -48,6 +48,7 @@ npx wrangler deploy
 
 ## 알아두면 좋은 점
 
+- **점검과 재개.** 계획된 점검 중에도 Worker는 그대로 두세요. 포털에서 방에 점검 시간을 설정하면 줄은 멈추고 방문자는 자리를 지키며, 대기 페이지에 재개 시간이 표시됩니다. 워밍업을 쓰면 다시 움직일 때 10분의 1 속도로 시작해 점차 전속력으로 올라갑니다. Worker는 바꿀 것이 없습니다.
 - **시크릿 교체.** 앱 시크릿을 교체하는 동안 이전 값을 `HIBIRA_PREVIOUS_SECRET`(`npx wrangler secret put HIBIRA_PREVIOUS_SECRET`)에 넣어 두면 교체 전에 서명된 패스도 계속 쓸 수 있습니다. 끝나면 삭제하세요.
 - **대기 번호당 주문 하나.** 패스에는 티켓 ID가 들어 있습니다. 원본은 `hibira_wr_<room>` 쿠키를 받으므로 [`verifyPass()`](https://github.com/hibira-io/waiting-room#readme) 또는 `POST /apps/APP_ID/waiting_rooms/ROOM/verify`로 확인하고 같은 티켓 ID의 두 번째 주문을 거절할 수 있습니다.
 - **원본은 Cloudflare 뒤에.** 확인은 엣지에서 하므로 원본에 직접 접근할 수 있는 방문자는 건너뛸 수 있습니다. 호스트 이름을 프록시(주황색 구름)로 두고, 가능하면 원본에서 Cloudflare IP만 허용하세요.

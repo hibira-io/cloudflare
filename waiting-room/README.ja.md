@@ -48,6 +48,7 @@ npx wrangler deploy
 
 ## 知っておくと便利なこと
 
+- **メンテナンスと再開。** 計画メンテナンス中も Worker はそのままで構いません。ポータルでルームにメンテナンス時間を設定すると、列は止まったまま訪問者は順番を保ち、待機ページには再開時刻が表示されます。ウォームアップを使うと、再開時は 10 分の 1 のペースから始めて徐々に全速まで上げます。Worker 側の変更はありません。
 - **シークレットの更新。** アプリのシークレットを更新する間は、古い値を `HIBIRA_PREVIOUS_SECRET`（`npx wrangler secret put HIBIRA_PREVIOUS_SECRET`）に入れておくと、更新前に署名されたパスも使えます。終わったら削除してください。
 - **整理番号ごとに注文は 1 件。** パスにはチケット ID が入っています。オリジンは `hibira_wr_<room>` Cookie を受け取るので、[`verifyPass()`](https://github.com/hibira-io/waiting-room#readme) や `POST /apps/APP_ID/waiting_rooms/ROOM/verify` で確認し、同じチケット ID の 2 件目の注文を断れます。
 - **オリジンは Cloudflare の後ろに。** 確認はエッジで行うため、オリジンに直接アクセスできる訪問者は素通りできます。ホスト名はプロキシ（オレンジの雲）にし、可能ならオリジンでは Cloudflare の IP だけを許可してください。
