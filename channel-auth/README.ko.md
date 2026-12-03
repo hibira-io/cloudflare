@@ -30,6 +30,9 @@
    | `CHANNELS` | 로그인한 사용자가 참여할 수 있는 채널. 기본값 `private-user-{id},presence-*` |
    | `USER_INFO` | 프레즌스 채널에서 다른 멤버에게 보이는 클레임. 기본값 `name,picture` |
    | `ALLOWED_ORIGINS` | 사이트 주소. 예: `https://shop.example.com`. `*`는 모두 허용 |
+   | `PUBLISH` | 선택: 로그인한 사용자가 `/publish`로 보낼 수 있는 채널. 규칙은 `CHANNELS`와 같습니다. 비워 두면 꺼집니다 |
+   | `PUBLISH_EVENTS` | 선택: 보낼 수 있는 이벤트 이름. 예: `message,reaction`. 기본값 `*` |
+   | `HIBIRA_APP_ID` | 앱 ID. `PUBLISH`를 쓸 때만 필요합니다 |
 
 3. 클라이언트가 이 Worker를 가리키도록 설정합니다.
 
@@ -85,6 +88,48 @@ Cloudflare Access를 쓴다면 `admin.example.com/pusher/*`처럼 보호된 호�
 
 로그인이 없는 게임이나 데모라면 `ALLOW_GUESTS`를 `true`로 설정하세요. 토큰 없는 요청은 `guest-<보낸 user_id>`라는 ID와 보낸 이름을 받고, 같은 `CHANNELS` 규칙이 적용됩니다. 게스트 ID는 항상 `guest-`로 시작하므로 게스트가 로그인한 사용자의 비공개 채널을 가져갈 수 없습니다.
 
+## 백엔드 없이 메시지 보내기
+
+이 Worker로 방문자는 비공개 채널과 프레즌스 채널에 들어올 수 있습니다. 채널로 무언가를 보내는 방법은 세 가지입니다.
+
+| 방법 | 잘 맞는 용도 | 보낸 사람을 확인하는 곳 |
+| --- | --- | --- |
+| 클라이언트 이벤트 | 입력 중 표시, 실시간 커서, 읽음 표시, 게임 동작 | Hibira: 이 Worker가 서명한 비공개·프레즌스 채널에서만 |
+| 이 Worker의 `/publish` | 채팅 메시지, 댓글, 투표, 리액션 | 이 Worker: 로그인 토큰과 `PUBLISH` 규칙 |
+| 데이터베이스나 노코드 도구 | 주문 상태, 새 데이터, 폼 제출 | 그 도구. 앱 시크릿은 그쪽에 둡니다 |
+
+![정적 페이지의 실시간 채팅: 메시지는 이 Worker의 /publish로 보내고, "Kai 님이 입력 중…"은 클라이언트 이벤트입니다.](https://hibira.io/portal/articles/demo-realtime-without-backend-ko.webp)
+
+### 클라이언트 이벤트
+
+hibira.io의 앱 설정에서 **클라이언트 이벤트**를 켭니다. 그러면 비공개 또는 프레즌스 채널에 있는 브라우저가 `client-`로 시작하는 이벤트를 같은 채널의 다른 사람에게 보낼 수 있습니다.
+
+```js
+const room = pusher.subscribe('presence-room-1');
+room.trigger('client-typing', { name: 'Mei' });
+room.bind('client-typing', (data) => showTyping(data.name));
+```
+
+보낸 사람에게는 돌아오지 않고, 내용은 아무도 확인하지 않으며, 연결 하나당 초당 10개까지 보낼 수 있습니다. 놓쳐도 괜찮고 확인이 필요 없는 것에 쓰세요.
+
+### 이 Worker로 보내기
+
+`PUBLISH`에 로그인한 사용자가 보낼 수 있는 채널을, `PUBLISH_EVENTS`에 이벤트 이름을 넣고 `HIBIRA_APP_ID`를 입력합니다. 페이지에서는 이렇게 보냅니다.
+
+```js
+await fetch('https://hibira-channel-auth.YOUR-SUBDOMAIN.workers.dev/publish', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getToken()}` },
+  body: JSON.stringify({ channel: 'presence-room-1', event: 'message', data: { text: 'Hello' } }),
+});
+```
+
+채널의 모든 사람이 `message`를 받습니다. `data.sender`는 Worker가 로그인 토큰에서 채우므로(`id`와 `USER_INFO` 항목) 다른 사람인 척 보낼 수 없습니다. `data`는 10 KB 미만의 JSON 객체여야 합니다. `socket_id: pusher.connection.socket_id`를 넣으면 보낸 사람 자신의 탭에는 오지 않습니다. `PUBLISH`도 `CHANNELS`처럼 `{id}`, `{claim}`, `*`를 쓰고, `ALLOW_GUESTS`를 켜면 게스트도 `guest-`로 시작하는 ID로 보낼 수 있습니다. 사용자마다 1분에 20개까지이며 `wrangler.jsonc`의 `ratelimits`에서 바꿀 수 있습니다. 한 번 보낼 때마다 Worker 요청 1회, Hibira 메시지 1개입니다.
+
+### 데이터베이스나 노코드 도구에서 보내기
+
+데이터가 바뀌어서 생기는 메시지라면, 그 변화를 보는 곳에서 앱 시크릿으로 보내세요. Pusher 서버 라이브러리를 쓰는 [Supabase](https://hibira.io/guides/supabase) Edge Function이나 Firebase Cloud Function, 또는 [n8n](https://hibira.io/guides/n8n), [Make](https://hibira.io/guides/make), [Activepieces](https://hibira.io/guides/activepieces), [Node-RED](https://hibira.io/guides/node-red)의 Hibira 노드가 있습니다. 시크릿은 그곳에 남고 브라우저로 가지 않습니다.
+
 ## 버튼 없이 배포하기
 
 ```sh
@@ -103,3 +148,4 @@ npx wrangler deploy
 - **시크릿 교체.** 포털에서 앱 시크릿을 교체한 뒤 새 값으로 `npx wrangler secret put HIBIRA_SECRET`을 실행하세요.
 - **비용.** Workers 무료 요금제는 하루 10만 요청까지입니다. 비공개·프레즌스 채널 구독 한 번이 요청 하나입니다.
 - **사용자 도메인.** Worker의 **Settings → Domains & Routes**에서 `auth.example.com`처럼 내 도메인의 주소를 붙일 수 있습니다.
+- **설정 상태 페이지.** 브라우저에서 Worker 자체 주소를 열면 설정이 끝났는지, 어떤 설정이 빠졌는지, 호출할 주소가 무엇인지 볼 수 있습니다. 브라우저 언어로 표시되며 설정 값은 보여 주지 않습니다.

@@ -6,7 +6,7 @@
 
 | 템플릿 | 하는 일 | 배포 |
 | --- | --- | --- |
-| [`channel-auth`](channel-auth/README.ko.md) | 비공개·프레즌스 채널과 사용자 로그인용 인증 엔드포인트. 이미 쓰고 있는 로그인 서비스(Clerk, Auth0, Supabase, Firebase)가 발급한 JWT를 그대로 사용합니다. 백엔드가 없는 사이트와 앱을 위한 것입니다. | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/channel-auth) |
+| [`channel-auth`](channel-auth/README.ko.md) | 비공개·프레즌스 채널과 사용자 로그인용 인증 엔드포인트. 이미 쓰고 있는 로그인 서비스(Clerk, Auth0, Supabase, Firebase)가 발급한 JWT를 그대로 사용합니다. 백엔드가 없는 사이트와 앱을 위한 것이며, 로그인한 사용자가 메시지를 보내게 할 수도 있습니다. | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/channel-auth) |
 | [`waiting-room`](waiting-room/README.ko.md) | Cloudflare를 거치는 어떤 사이트 앞에도 둘 수 있는 가상 대기실. 코드 변경이 필요 없습니다. [`@hibira-io/waiting-room`](https://github.com/hibira-io/waiting-room)을 사용합니다. | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/waiting-room) |
 | [`ai-streaming`](ai-streaming/README.ko.md) | Workers AI, Anthropic 또는 OpenAI 호환 모델의 AI 채팅 답변을 채널로 스트리밍합니다. 탭을 닫아도 끝까지 작성되고, 모든 탭에 전달되며, 새로고침 후 이어집니다. [`useChat()`](https://ai-sdk.dev)와 [`@hibira-io/ai-sdk`](https://github.com/hibira-io/ai-sdk)용. | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/ai-streaming) |
 

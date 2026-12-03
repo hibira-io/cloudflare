@@ -30,6 +30,9 @@
    | `CHANNELS` | ログイン中のユーザーが参加できるチャンネル。既定は `private-user-{id},presence-*` |
    | `USER_INFO` | プレゼンスチャンネルで他のメンバーに見えるクレーム。既定は `name,picture` |
    | `ALLOWED_ORIGINS` | サイトのアドレス。例：`https://shop.example.com`。`*` はすべて許可 |
+   | `PUBLISH` | 任意：ログインユーザーが `/publish` で送信できるチャンネル。書き方は `CHANNELS` と同じ。空欄ならオフ |
+   | `PUBLISH_EVENTS` | 任意：送信できるイベント名。例：`message,reaction`。既定は `*` |
+   | `HIBIRA_APP_ID` | アプリ ID。`PUBLISH` を使うときだけ必要 |
 
 3. クライアントをこの Worker に向けます。
 
@@ -85,6 +88,48 @@ Cloudflare Access を使う場合は、`admin.example.com/pusher/*` のように
 
 ログインのないゲームやデモでは、`ALLOW_GUESTS` を `true` にします。トークンのないリクエストは `guest-<送られた user_id>` という ID と送られた名前を受け取り、同じ `CHANNELS` ルールが適用されます。ゲスト ID は必ず `guest-` で始まるので、ゲストがログインユーザーのプライベートチャンネルを取ることはできません。
 
+## バックエンドなしでメッセージを送る
+
+この Worker で、訪問者はプライベートチャンネルとプレゼンスチャンネルに参加できます。チャンネルに何かを送る方法は 3 つあります。
+
+| 方法 | 向いている用途 | 送信者を確かめるのは |
+| --- | --- | --- |
+| クライアントイベント | 入力中の表示、ライブカーソル、既読マーク、ゲームの操作 | Hibira：この Worker が署名したプライベート・プレゼンスチャンネルのみ |
+| この Worker の `/publish` | チャットのメッセージ、コメント、投票、リアクション | この Worker：ログイントークンと `PUBLISH` のルール |
+| データベースやノーコードツール | 注文状況、新しいデータ、フォームの送信 | そのツール。アプリのシークレットはそこに置きます |
+
+![静的ページのライブチャット：メッセージはこの Worker の /publish から送られ、「Kai さんが入力中…」はクライアントイベントです。](https://hibira.io/portal/articles/demo-realtime-without-backend-ja.webp)
+
+### クライアントイベント
+
+hibira.io のアプリ設定で**クライアントイベント**をオンにします。すると、プライベートまたはプレゼンスチャンネルにいるブラウザから、`client-` で始まる名前のイベントを同じチャンネルのほかの人に送れます。
+
+```js
+const room = pusher.subscribe('presence-room-1');
+room.trigger('client-typing', { name: 'Mei' });
+room.bind('client-typing', (data) => showTyping(data.name));
+```
+
+送信者自身には届かず、内容は誰もチェックしません。1 接続あたり毎秒 10 件までです。届かなくても困らず、チェックの要らないものに使います。
+
+### この Worker から送信する
+
+`PUBLISH` にログインユーザーが送信できるチャンネル、`PUBLISH_EVENTS` にイベント名を設定し、`HIBIRA_APP_ID` を入力します。ページからはこう送ります。
+
+```js
+await fetch('https://hibira-channel-auth.YOUR-SUBDOMAIN.workers.dev/publish', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getToken()}` },
+  body: JSON.stringify({ channel: 'presence-room-1', event: 'message', data: { text: 'Hello' } }),
+});
+```
+
+チャンネルの全員に `message` が届きます。`data.sender` は Worker がログイントークンから入れる（`id` と `USER_INFO` の項目）ので、他人になりすますことはできません。`data` は 10 KB 未満の JSON オブジェクトにしてください。`socket_id: pusher.connection.socket_id` を付けると、送信者自身のタブには届きません。`PUBLISH` は `CHANNELS` と同じく `{id}`、`{claim}`、`*` が使え、`ALLOW_GUESTS` がオンならゲストも `guest-` で始まる ID で送信できます。1 ユーザーあたり 1 分に 20 件までで、`wrangler.jsonc` の `ratelimits` で変えられます。送信 1 回が Worker の 1 リクエストと Hibira の 1 メッセージです。
+
+### データベースやノーコードツールから送る
+
+データの変更がきっかけで送るメッセージは、その変更が見える場所からアプリのシークレットで送ります。Pusher のサーバーライブラリを使った [Supabase](https://hibira.io/guides/supabase) の Edge Function や Firebase の Cloud Function、または [n8n](https://hibira.io/guides/n8n)、[Make](https://hibira.io/guides/make)、[Activepieces](https://hibira.io/guides/activepieces)、[Node-RED](https://hibira.io/guides/node-red) の Hibira ノードです。シークレットはそこに残り、ブラウザには渡りません。
+
 ## ボタンを使わない場合
 
 ```sh
@@ -103,3 +148,4 @@ npx wrangler deploy
 - **シークレットの更新。** ポータルでアプリのシークレットを更新したら、新しい値で `npx wrangler secret put HIBIRA_SECRET` を実行します。
 - **費用。** Workers の無料プランは 1 日 10 万リクエストまでです。プライベート・プレゼンスチャンネルの購読 1 回が 1 リクエストです。
 - **独自ドメイン。** Worker の **Settings → Domains & Routes** で、`auth.example.com` のようなご自身のドメインのアドレスを付けられます。
+- **セットアップ状況のページ。** Worker 自身のアドレスをブラウザで開くと、設定が完了しているか、足りない設定はどれか、呼び出すアドレスがわかります。ブラウザの言語で表示され、設定の値は表示されません。

@@ -30,6 +30,9 @@
    | `CHANNELS` | 已登录用户可以加入的频道。默认 `private-user-{id},presence-*` |
    | `USER_INFO` | presence 频道中其他成员能看到的 token claim。默认 `name,picture` |
    | `ALLOWED_ORIGINS` | 你的网站地址，例如 `https://shop.example.com`。`*` 表示全部允许 |
+   | `PUBLISH` | 可选：登录用户可以通过 `/publish` 发送到哪些频道，规则写法同 `CHANNELS`。留空即关闭 |
+   | `PUBLISH_EVENTS` | 可选：可以发送的事件名称，例如 `message,reaction`。默认 `*` |
+   | `HIBIRA_APP_ID` | 你的 app ID，设置了 `PUBLISH` 才需要 |
 
 3. 让客户端指向这个 Worker：
 
@@ -85,6 +88,48 @@
 
 没有登录的小游戏或 demo，可以把 `ALLOW_GUESTS` 设为 `true`。没有 token 的请求会得到 `guest-<发送的 user_id>` 这个 ID 和发送的名字，同样适用 `CHANNELS` 规则。访客 ID 一定以 `guest-` 开头，所以访客无法拿到已登录用户的私有频道。
 
+## 没有后端也能发送消息
+
+这个 Worker 让访客可以加入私有和 presence 频道。要往频道发送内容，有三种做法：
+
+| 做法 | 适合 | 谁确认发送者 |
+| --- | --- | --- |
+| 客户端事件 | “正在输入”、实时光标、已读标记、游戏动作 | Hibira：只能在这个 Worker 签过的私有和 presence 频道 |
+| 这个 Worker 的 `/publish` | 聊天消息、评论、投票、表情回应 | 这个 Worker：检查登录 token 和你的 `PUBLISH` 规则 |
+| 你的数据库或无代码工具 | 订单状态、新数据、表单提交 | 那个工具，app secret 放在它那里 |
+
+![静态网页上的实时聊天：消息通过这个 Worker 的 /publish 发送，“Kai 正在输入…”是客户端事件。](https://hibira.io/portal/articles/demo-realtime-without-backend-zh-CN.webp)
+
+### 客户端事件
+
+到 hibira.io 的应用设置开启**客户端事件**。之后在私有或 presence 频道上的浏览器，就能发送名称以 `client-` 开头的事件给频道上的其他人：
+
+```js
+const room = pusher.subscribe('presence-room-1');
+room.trigger('client-typing', { name: 'Mei' });
+room.bind('client-typing', (data) => showTyping(data.name));
+```
+
+发送者自己不会收到这个事件，内容也没人检查，每个连接每秒最多发 10 个。适合丢了也没关系、不需要检查的内容。
+
+### 通过这个 Worker 发送
+
+把 `PUBLISH` 设为登录用户可以发送的频道，`PUBLISH_EVENTS` 设为事件名称，再填上 `HIBIRA_APP_ID`。网页这样发送：
+
+```js
+await fetch('https://hibira-channel-auth.YOUR-SUBDOMAIN.workers.dev/publish', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getToken()}` },
+  body: JSON.stringify({ channel: 'presence-room-1', event: 'message', data: { text: 'Hello' } }),
+});
+```
+
+频道上的每个人都会收到 `message`，`data.sender` 由 Worker 根据登录 token 填入（`id` 和 `USER_INFO` 里的字段），所以没法冒充别人。`data` 必须是 10 KB 以内的 JSON 对象。加上 `socket_id: pusher.connection.socket_id` 可以让发送者自己的标签页不再收到一次。`PUBLISH` 和 `CHANNELS` 一样用 `{id}`、`{claim}` 和 `*`；开启 `ALLOW_GUESTS` 后，访客也能发送，身份是 `guest-` 开头的 ID。每位用户每分钟最多 20 条，可以在 `wrangler.jsonc` 的 `ratelimits` 调整。每次发送算一次 Worker 请求和一条 Hibira 消息。
+
+### 从数据库或无代码工具发送
+
+如果消息是因为数据变动才产生，就让看得到变动的那一端用 app secret 发送：[Supabase](https://hibira.io/guides/supabase) Edge Function、Firebase Cloud Function 配合 Pusher 服务端库，或是 [n8n](https://hibira.io/guides/n8n)、[Make](https://hibira.io/guides/make)、[Activepieces](https://hibira.io/guides/activepieces)、[Node-RED](https://hibira.io/guides/node-red) 的 Hibira 节点。secret 留在那里，不会到浏览器。
+
 ## 不用按钮部署
 
 ```sh
@@ -103,3 +148,4 @@ npx wrangler deploy
 - **轮换 secret。** 在控制台轮换 app secret 后，用新值运行 `npx wrangler secret put HIBIRA_SECRET`。
 - **费用。** Workers 免费套餐每天包含 10 万次请求。每次订阅私有或 presence 频道算一次请求。
 - **自定义域名。** 在 Worker 的 **Settings → Domains & Routes** 可以为它设置你自己域名下的地址，例如 `auth.example.com`。
+- **设置状态页。** 用浏览器打开 Worker 自己的地址，就能看到设置是否完成、还缺哪些设置，以及要调用的地址。页面按浏览器语言显示，也不会显示任何设置的值。

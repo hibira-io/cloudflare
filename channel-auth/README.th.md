@@ -30,6 +30,9 @@
    | `CHANNELS` | ช่องที่ผู้ใช้ที่ล็อกอินเข้าร่วมได้ ค่าเริ่มต้น `private-user-{id},presence-*` |
    | `USER_INFO` | claim ที่สมาชิกคนอื่นเห็นในช่อง presence ค่าเริ่มต้น `name,picture` |
    | `ALLOWED_ORIGINS` | ที่อยู่เว็บไซต์ของคุณ เช่น `https://shop.example.com` ส่วน `*` คืออนุญาตทั้งหมด |
+   | `PUBLISH` | ไม่บังคับ: ช่องที่ผู้ใช้ที่ล็อกอินแล้วส่งผ่าน `/publish` ได้ เขียนกฎแบบเดียวกับ `CHANNELS` ปล่อยว่างคือปิด |
+   | `PUBLISH_EVENTS` | ไม่บังคับ: ชื่ออีเวนต์ที่ส่งได้ เช่น `message,reaction` ค่าเริ่มต้น `*` |
+   | `HIBIRA_APP_ID` | app ID ของคุณ ใช้เฉพาะเมื่อตั้ง `PUBLISH` |
 
 3. ตั้งให้ไคลเอนต์ชี้มาที่ Worker นี้:
 
@@ -85,6 +88,48 @@
 
 สำหรับเกมหรือเดโมที่ไม่มีการล็อกอิน ให้ตั้ง `ALLOW_GUESTS` เป็น `true` คำขอที่ไม่มีโทเค็นจะได้ ID เป็น `guest-<user_id ที่ส่งมา>` และชื่อที่ส่งมา โดยใช้กฎ `CHANNELS` เดียวกัน ID ของผู้เยี่ยมชมขึ้นต้นด้วย `guest-` เสมอ จึงไม่มีทางได้ช่องส่วนตัวของผู้ใช้ที่ล็อกอิน
 
+## ส่งข้อความได้โดยไม่ต้องมีแบ็กเอนด์
+
+Worker นี้ทำให้ผู้เข้าชมเข้าช่องส่วนตัวและช่อง presence ได้ ถ้าจะส่งอะไรเข้าช่อง มีสามวิธี:
+
+| วิธี | เหมาะกับ | ใครตรวจผู้ส่ง |
+| --- | --- | --- |
+| อีเวนต์จากไคลเอนต์ | สถานะกำลังพิมพ์ เคอร์เซอร์สด เครื่องหมายอ่านแล้ว การเล่นเกม | Hibira: เฉพาะช่องส่วนตัวและ presence ที่ Worker นี้เซ็นให้ |
+| `/publish` ของ Worker นี้ | ข้อความแชต คอมเมนต์ โหวต รีแอ็กชัน | Worker นี้: ตรวจโทเคนล็อกอินและกฎ `PUBLISH` |
+| ฐานข้อมูลหรือเครื่องมือแบบไม่ต้องเขียนโค้ด | สถานะคำสั่งซื้อ ข้อมูลใหม่ การส่งฟอร์ม | เครื่องมือนั้น ซึ่งเก็บ app secret ไว้ |
+
+![แชตสดบนหน้าเว็บแบบสแตติก: ข้อความส่งผ่าน /publish ของ Worker นี้ ส่วน "Kai กำลังพิมพ์…" เป็นอีเวนต์จากไคลเอนต์](https://hibira.io/portal/articles/demo-realtime-without-backend-th.webp)
+
+### อีเวนต์จากไคลเอนต์
+
+เปิด **Client events** ในการตั้งค่าแอปที่ hibira.io จากนั้นเบราว์เซอร์ที่อยู่ในช่องส่วนตัวหรือ presence จะส่งอีเวนต์ที่ชื่อขึ้นต้นด้วย `client-` ไปถึงคนอื่นในช่องเดียวกันได้:
+
+```js
+const room = pusher.subscribe('presence-room-1');
+room.trigger('client-typing', { name: 'Mei' });
+room.bind('client-typing', (data) => showTyping(data.name));
+```
+
+ผู้ส่งจะไม่ได้รับอีเวนต์ของตัวเอง ไม่มีใครตรวจเนื้อหา และแต่ละการเชื่อมต่อส่งได้ไม่เกิน 10 ครั้งต่อวินาที ใช้กับสิ่งที่พลาดไปก็ไม่เป็นไรและไม่ต้องตรวจสอบ
+
+### ส่งผ่าน Worker นี้
+
+ตั้ง `PUBLISH` เป็นช่องที่ผู้ใช้ที่ล็อกอินแล้วส่งได้ ตั้ง `PUBLISH_EVENTS` เป็นชื่ออีเวนต์ และใส่ `HIBIRA_APP_ID` แล้วหน้าเว็บส่งแบบนี้:
+
+```js
+await fetch('https://hibira-channel-auth.YOUR-SUBDOMAIN.workers.dev/publish', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getToken()}` },
+  body: JSON.stringify({ channel: 'presence-room-1', event: 'message', data: { text: 'Hello' } }),
+});
+```
+
+ทุกคนในช่องจะได้รับ `message` โดย Worker เติม `data.sender` จากโทเคนล็อกอิน (`id` และค่าใน `USER_INFO`) จึงปลอมเป็นคนอื่นไม่ได้ `data` ต้องเป็นออบเจกต์ JSON ขนาดไม่เกิน 10 KB ใส่ `socket_id: pusher.connection.socket_id` ถ้าไม่อยากให้แท็บของผู้ส่งได้รับซ้ำ `PUBLISH` ใช้ `{id}` `{claim}` และ `*` แบบเดียวกับ `CHANNELS` และถ้าเปิด `ALLOW_GUESTS` แขกก็ส่งได้ด้วย ID ที่ขึ้นต้นด้วย `guest-` ผู้ใช้แต่ละคนส่งได้ 20 ข้อความต่อนาที ปรับได้ที่ `ratelimits` ใน `wrangler.jsonc` การส่งแต่ละครั้งนับเป็นหนึ่งคำขอของ Worker และหนึ่งข้อความของ Hibira
+
+### ส่งจากฐานข้อมูลหรือเครื่องมือแบบไม่ต้องเขียนโค้ด
+
+ถ้าข้อความเกิดจากข้อมูลที่เปลี่ยน ให้ฝั่งที่เห็นการเปลี่ยนแปลงเป็นคนส่งด้วย app secret เช่น Edge Function ของ [Supabase](https://hibira.io/guides/supabase) หรือ Cloud Function ของ Firebase ที่ใช้ไลบรารีเซิร์ฟเวอร์ของ Pusher หรือโหนด Hibira ของ [n8n](https://hibira.io/guides/n8n) [Make](https://hibira.io/guides/make) [Activepieces](https://hibira.io/guides/activepieces) และ [Node-RED](https://hibira.io/guides/node-red) secret อยู่ที่นั่นและไม่ไปถึงเบราว์เซอร์
+
 ## ดีพลอยโดยไม่ใช้ปุ่ม
 
 ```sh
@@ -103,3 +148,4 @@ npx wrangler deploy
 - **เปลี่ยนซีเคร็ต** หลังเปลี่ยนซีเคร็ตของแอปในพอร์ทัล ให้รัน `npx wrangler secret put HIBIRA_SECRET` ด้วยค่าใหม่
 - **ค่าใช้จ่าย** แพ็กเกจฟรีของ Workers รองรับ 100,000 คำขอต่อวัน การสมัครรับช่องส่วนตัวหรือ presence หนึ่งครั้งนับเป็นหนึ่งคำขอ
 - **โดเมนของคุณเอง** ใน **Settings → Domains & Routes** ของ Worker คุณตั้งที่อยู่บนโดเมนของคุณได้ เช่น `auth.example.com`
+- **หน้าสถานะการตั้งค่า** เปิดที่อยู่ของ Worker เองในเบราว์เซอร์ จะเห็นว่าตั้งค่าครบหรือยัง ยังขาดค่าไหน และที่อยู่ที่ต้องเรียก หน้านี้แสดงตามภาษาของเบราว์เซอร์และไม่แสดงค่าของการตั้งค่าใด ๆ

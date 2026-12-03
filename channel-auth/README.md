@@ -42,6 +42,9 @@ Your connections and messages count against your Hibira plan as usual.
    | `CHANNELS` | Channels a signed-in user may join. Default `private-user-{id},presence-*` |
    | `USER_INFO` | Token claims other members see in presence channels. Default `name,picture` |
    | `ALLOWED_ORIGINS` | Your site's address, for example `https://shop.example.com`. `*` allows any |
+   | `PUBLISH` | Optional: channels a signed-in user may send to through `/publish`, same rules as `CHANNELS`. Empty keeps it off |
+   | `PUBLISH_EVENTS` | Optional: event names they may send, for example `message,reaction`. Default `*` |
+   | `HIBIRA_APP_ID` | Your app ID, needed only with `PUBLISH` |
 
 3. Point your client at the Worker:
 
@@ -110,6 +113,48 @@ without a token then gets the ID `guest-<user_id it sent>` and the name it
 sent, and the same `CHANNELS` rules apply. Guest IDs always start with
 `guest-`, so a guest can never take a signed-in user's private channel.
 
+## Sending messages without a backend
+
+The Worker lets your visitors join private and presence channels. To send something to a channel, pick one of three ways:
+
+| Way | Good for | What checks the sender |
+| --- | --- | --- |
+| Client events | Typing indicators, live cursors, "seen" marks, game moves | Hibira: only on private and presence channels this Worker signed |
+| This Worker's `/publish` | Chat messages, comments, votes, reactions | This Worker: the login token and your `PUBLISH` rules |
+| Your database or a no-code tool | Order status, new rows, form entries | The tool, which keeps your app secret |
+
+![A live chat on a static page: messages go through this Worker's /publish, and "Kai is typing…" is a client event.](https://hibira.io/portal/articles/demo-realtime-without-backend-en.webp)
+
+### Client events
+
+Turn on **Client events** in your app's settings at hibira.io. A browser on a private or presence channel can then send an event whose name starts with `client-` to everyone else on that channel:
+
+```js
+const room = pusher.subscribe('presence-room-1');
+room.trigger('client-typing', { name: 'Mei' });
+room.bind('client-typing', (data) => showTyping(data.name));
+```
+
+The sender doesn't get its own event back, nothing checks what it says, and each connection can send up to 10 a second. Use them for things that are fine to miss and need no checking.
+
+### Publish through this Worker
+
+Set `PUBLISH` to the channels signed-in users may send to, `PUBLISH_EVENTS` to the event names, and `HIBIRA_APP_ID`. Your page then sends:
+
+```js
+await fetch('https://hibira-channel-auth.YOUR-SUBDOMAIN.workers.dev/publish', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getToken()}` },
+  body: JSON.stringify({ channel: 'presence-room-1', event: 'message', data: { text: 'Hello' } }),
+});
+```
+
+Everyone on the channel receives `message`, with `data.sender` filled in from the login token (`id` and the `USER_INFO` claims), so nobody can send as someone else. `data` must be a JSON object under 10 KB. Add `socket_id: pusher.connection.socket_id` to leave the sender's own tab out. `PUBLISH` uses the same `{id}`, `{claim}` and `*` as `CHANNELS`, and with `ALLOW_GUESTS` guests can send too, as `guest-` IDs. Each user may send 20 messages a minute; change that under `ratelimits` in `wrangler.jsonc`. Every send is one Worker request and one Hibira message.
+
+### From your database or a no-code tool
+
+When the message starts with a change in your data, let the place that sees the change send it with your app secret: a [Supabase](https://hibira.io/guides/supabase) Edge Function or a Firebase Cloud Function with a Pusher server library, or the Hibira nodes for [n8n](https://hibira.io/guides/n8n), [Make](https://hibira.io/guides/make), [Activepieces](https://hibira.io/guides/activepieces) and [Node-RED](https://hibira.io/guides/node-red). The secret stays there and never reaches the browser.
+
 ## Without the button
 
 ```sh
@@ -132,3 +177,4 @@ npx wrangler deploy
   subscription to a private or presence channel is one request.
 - **Custom domain.** In the Worker's **Settings → Domains & Routes** you can
   give it an address on your own domain, such as `auth.example.com`.
+- **Setup page.** Open the Worker's own address in a browser to see whether the setup is complete, which settings are missing and the addresses to call. It shows in your browser's language and never shows a setting's value.

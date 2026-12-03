@@ -14,14 +14,39 @@
   },
   "cloudflare": {
     "bindings": {
-      "HIBIRA_KEY": { "description": "Your app key, from your app page at [hibira.io](https://hibira.io/console)." },
-      "HIBIRA_SECRET": { "description": "Your app secret, from the same page. It signs the subscriptions and never leaves this Worker." },
-      "JWKS_URL": { "description": "Your login provider's public keys, for example `https://YOUR-APP.clerk.accounts.dev/.well-known/jwks.json`. See the README for Auth0, Supabase and Firebase." },
-      "JWT_ISSUER": { "description": "Optional: the `iss` your tokens must carry. Recommended." },
-      "JWT_AUDIENCE": { "description": "Optional: the `aud` your tokens must carry (Auth0 API identifier, Firebase project ID, `authenticated` for Supabase)." },
-      "CHANNELS": { "description": "Channels a signed-in user may join, comma-separated. `{id}` is the user's ID, `{claim}` any token claim, `*` matches anything. Default `private-user-{id},presence-*`." },
-      "USER_INFO": { "description": "Token claims that other members see in presence channels, comma-separated. Default `name,picture`." },
-      "ALLOWED_ORIGINS": { "description": "Sites that may call this Worker, comma-separated, for example `https://shop.example.com`. `*` allows any." }
+      "HIBIRA_KEY": {
+        "description": "Your app key, from your app page at [hibira.io](https://hibira.io/console)."
+      },
+      "HIBIRA_SECRET": {
+        "description": "Your app secret, from the same page. It signs the subscriptions and never leaves this Worker."
+      },
+      "JWKS_URL": {
+        "description": "Your login provider's public keys, for example `https://YOUR-APP.clerk.accounts.dev/.well-known/jwks.json`. See the README for Auth0, Supabase and Firebase."
+      },
+      "JWT_ISSUER": {
+        "description": "Optional: the `iss` your tokens must carry. Recommended."
+      },
+      "JWT_AUDIENCE": {
+        "description": "Optional: the `aud` your tokens must carry (Auth0 API identifier, Firebase project ID, `authenticated` for Supabase)."
+      },
+      "CHANNELS": {
+        "description": "Channels a signed-in user may join, comma-separated. `{id}` is the user's ID, `{claim}` any token claim, `*` matches anything. Default `private-user-{id},presence-*`."
+      },
+      "USER_INFO": {
+        "description": "Token claims that other members see in presence channels, comma-separated. Default `name,picture`."
+      },
+      "ALLOWED_ORIGINS": {
+        "description": "Sites that may call this Worker, comma-separated, for example `https://shop.example.com`. `*` allows any."
+      },
+      "PUBLISH": {
+        "description": "Optional: channels a signed-in user may send events to through `POST /publish`, same rules as `CHANNELS`, for example `presence-room-*`. Leave empty to keep publishing off."
+      },
+      "PUBLISH_EVENTS": {
+        "description": "Optional: event names users may send, comma-separated, for example `message,reaction`. Default `*`."
+      },
+      "HIBIRA_APP_ID": {
+        "description": "Your app ID, from your app page. Needed only when `PUBLISH` is set."
+      }
     }
   }
 }

@@ -116,3 +116,4 @@ application on the panel's path first.
 - **Cost.** The Workers free plan covers 100,000 requests a day, and only
   requests on your protected routes count. Queued visitors count against
   your Hibira waiting room plan as usual, wherever the gate runs.
+- **Setup page.** Until `HIBIRA_KEY` and `HIBIRA_SECRET` are set, the protected routes show a setup page in the visitor's language that lists what is missing (never the values), instead of an error.

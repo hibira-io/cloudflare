@@ -30,6 +30,9 @@
    | `CHANNELS` | 登入使用者可以加入的頻道。預設 `private-user-{id},presence-*` |
    | `USER_INFO` | presence 頻道裡其他成員看得到的 token claim。預設 `name,picture` |
    | `ALLOWED_ORIGINS` | 你的網站網址，例如 `https://shop.example.com`。`*` 代表全部允許 |
+   | `PUBLISH` | 選填：登入的使用者可以透過 `/publish` 發送到哪些頻道，規則寫法同 `CHANNELS`。留空就是關閉 |
+   | `PUBLISH_EVENTS` | 選填：可以發送的事件名稱，例如 `message,reaction`。預設 `*` |
+   | `HIBIRA_APP_ID` | 你的 app ID，有設定 `PUBLISH` 才需要 |
 
 3. 讓用戶端指向這個 Worker：
 
@@ -85,6 +88,48 @@
 
 沒有登入的小遊戲或 demo，可以把 `ALLOW_GUESTS` 設成 `true`。沒有 token 的請求會拿到 `guest-<送來的 user_id>` 這個 ID 和送來的名字，一樣套用 `CHANNELS` 規則。訪客 ID 一定以 `guest-` 開頭，所以訪客絕對拿不到登入使用者的私人頻道。
 
+## 沒有後端也能發送訊息
+
+這個 Worker 讓訪客可以加入私人和 presence 頻道。要往頻道發送內容，有三種做法：
+
+| 做法 | 適合 | 誰確認發送者 |
+| --- | --- | --- |
+| 用戶端事件 | 「正在輸入」、即時游標、已讀標記、遊戲動作 | Hibira：只能在這個 Worker 簽過的私人和 presence 頻道 |
+| 這個 Worker 的 `/publish` | 聊天訊息、留言、投票、表情回應 | 這個 Worker：檢查登入 token 和你的 `PUBLISH` 規則 |
+| 你的資料庫或無程式碼工具 | 訂單狀態、新資料、表單送出 | 那個工具，app secret 放在它那裡 |
+
+![靜態網頁上的即時聊天：訊息透過這個 Worker 的 /publish 發送，「Kai 正在輸入…」是用戶端事件。](https://hibira.io/portal/articles/demo-realtime-without-backend-zh-TW.webp)
+
+### 用戶端事件
+
+到 hibira.io 的 app 設定開啟**用戶端事件**。之後在私人或 presence 頻道上的瀏覽器，就能發送名稱以 `client-` 開頭的事件給頻道上的其他人：
+
+```js
+const room = pusher.subscribe('presence-room-1');
+room.trigger('client-typing', { name: 'Mei' });
+room.bind('client-typing', (data) => showTyping(data.name));
+```
+
+發送者自己不會收到這個事件，內容也沒有人檢查，每條連線每秒最多發 10 個。適合漏掉也沒關係、不需要檢查的東西。
+
+### 透過這個 Worker 發送
+
+把 `PUBLISH` 設成登入使用者可以發送的頻道，`PUBLISH_EVENTS` 設成事件名稱，再填上 `HIBIRA_APP_ID`。網頁這樣發送：
+
+```js
+await fetch('https://hibira-channel-auth.YOUR-SUBDOMAIN.workers.dev/publish', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getToken()}` },
+  body: JSON.stringify({ channel: 'presence-room-1', event: 'message', data: { text: 'Hello' } }),
+});
+```
+
+頻道上的每個人都會收到 `message`，`data.sender` 由 Worker 依登入 token 填入（`id` 和 `USER_INFO` 裡的欄位），所以沒辦法冒用別人的名義。`data` 必須是 10 KB 以內的 JSON 物件。加上 `socket_id: pusher.connection.socket_id` 可以讓發送者自己的分頁不再收到一次。`PUBLISH` 和 `CHANNELS` 一樣用 `{id}`、`{claim}` 和 `*`；開了 `ALLOW_GUESTS` 的話，訪客也能發送，身分是 `guest-` 開頭的 ID。每位使用者每分鐘最多 20 則，可以在 `wrangler.jsonc` 的 `ratelimits` 調整。每次發送算一次 Worker 請求和一則 Hibira 訊息。
+
+### 從資料庫或無程式碼工具發送
+
+如果訊息是因為資料變動才發生，就讓看得到變動的那一端用 app secret 發送：[Supabase](https://hibira.io/guides/supabase) Edge Function、Firebase Cloud Function 搭配 Pusher 伺服器函式庫，或是 [n8n](https://hibira.io/guides/n8n)、[Make](https://hibira.io/guides/make)、[Activepieces](https://hibira.io/guides/activepieces)、[Node-RED](https://hibira.io/guides/node-red) 的 Hibira 節點。secret 留在那裡，不會到瀏覽器。
+
 ## 不用按鈕部署
 
 ```sh
@@ -103,3 +148,4 @@ npx wrangler deploy
 - **更換 secret。** 在後台更換 app secret 後，用新的值執行 `npx wrangler secret put HIBIRA_SECRET`。
 - **費用。** Workers 免費方案每天有 10 萬次請求。每次訂閱私人或 presence 頻道算一次請求。
 - **自訂網域。** 在 Worker 的 **Settings → Domains & Routes** 可以幫它設定你自己網域下的網址，例如 `auth.example.com`。
+- **設定狀態頁。** 用瀏覽器打開 Worker 自己的網址，就能看到設定是否完成、還缺哪些設定，以及要呼叫的網址。頁面會依瀏覽器語言顯示，也不會顯示任何設定的值。

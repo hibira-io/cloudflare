@@ -30,6 +30,9 @@ Kết nối và tin nhắn vẫn được tính vào gói Hibira của bạn nh�
    | `CHANNELS` | Các kênh người dùng đã đăng nhập được vào. Mặc định `private-user-{id},presence-*` |
    | `USER_INFO` | Các claim mà thành viên khác thấy trong kênh presence. Mặc định `name,picture` |
    | `ALLOWED_ORIGINS` | Địa chỉ trang web của bạn, ví dụ `https://shop.example.com`. `*` cho phép tất cả |
+   | `PUBLISH` | Không bắt buộc: các kênh người dùng đã đăng nhập được gửi qua `/publish`, cách viết giống `CHANNELS`. Để trống là tắt |
+   | `PUBLISH_EVENTS` | Không bắt buộc: tên sự kiện được gửi, ví dụ `message,reaction`. Mặc định `*` |
+   | `HIBIRA_APP_ID` | App ID của bạn, chỉ cần khi dùng `PUBLISH` |
 
 3. Trỏ client đến Worker:
 
@@ -85,6 +88,48 @@ Ký tự không dùng được trong tên kênh sẽ thành `_`, nên `auth0|abc
 
 Với game hoặc demo không có đăng nhập, đặt `ALLOW_GUESTS` là `true`. Yêu cầu không có token sẽ nhận ID `guest-<user_id đã gửi>` và tên đã gửi, và vẫn áp dụng quy tắc `CHANNELS`. ID khách luôn bắt đầu bằng `guest-`, nên khách không thể lấy kênh riêng tư của người dùng đã đăng nhập.
 
+## Gửi tin nhắn mà không cần backend
+
+Worker này cho khách truy cập vào kênh riêng tư và kênh presence. Để gửi gì đó vào kênh, có ba cách:
+
+| Cách | Phù hợp với | Ai kiểm tra người gửi |
+| --- | --- | --- |
+| Sự kiện client | Đang nhập, con trỏ trực tiếp, dấu đã xem, nước đi trong game | Hibira: chỉ trên kênh riêng tư và presence mà Worker này đã ký |
+| `/publish` của Worker này | Tin nhắn chat, bình luận, bình chọn, biểu cảm | Worker này: token đăng nhập và quy tắc `PUBLISH` |
+| Cơ sở dữ liệu hoặc công cụ không cần code | Trạng thái đơn hàng, dữ liệu mới, gửi biểu mẫu | Công cụ đó, nơi giữ app secret |
+
+![Chat trực tiếp trên một trang tĩnh: tin nhắn đi qua /publish của Worker này, còn "Kai đang nhập…" là sự kiện client.](https://hibira.io/portal/articles/demo-realtime-without-backend-vi.webp)
+
+### Sự kiện client
+
+Bật **Client events** trong cài đặt ứng dụng trên hibira.io. Sau đó trình duyệt đang ở kênh riêng tư hoặc presence có thể gửi sự kiện có tên bắt đầu bằng `client-` tới những người khác trong kênh:
+
+```js
+const room = pusher.subscribe('presence-room-1');
+room.trigger('client-typing', { name: 'Mei' });
+room.bind('client-typing', (data) => showTyping(data.name));
+```
+
+Người gửi không nhận lại sự kiện của mình, không ai kiểm tra nội dung, và mỗi kết nối gửi tối đa 10 sự kiện mỗi giây. Hãy dùng cho những thứ lỡ mất cũng không sao và không cần kiểm tra.
+
+### Gửi qua Worker này
+
+Đặt `PUBLISH` là các kênh người dùng đã đăng nhập được gửi tới, `PUBLISH_EVENTS` là tên sự kiện, rồi điền `HIBIRA_APP_ID`. Trang của bạn gửi như sau:
+
+```js
+await fetch('https://hibira-channel-auth.YOUR-SUBDOMAIN.workers.dev/publish', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getToken()}` },
+  body: JSON.stringify({ channel: 'presence-room-1', event: 'message', data: { text: 'Hello' } }),
+});
+```
+
+Mọi người trong kênh nhận được `message`, với `data.sender` do Worker điền từ token đăng nhập (`id` và các trường trong `USER_INFO`), nên không ai gửi giả danh người khác được. `data` phải là một đối tượng JSON dưới 10 KB. Thêm `socket_id: pusher.connection.socket_id` để tab của chính người gửi không nhận lại. `PUBLISH` dùng `{id}`, `{claim}` và `*` giống `CHANNELS`, và khi bật `ALLOW_GUESTS` thì khách cũng gửi được với ID bắt đầu bằng `guest-`. Mỗi người dùng gửi được 20 tin mỗi phút; đổi trong `ratelimits` của `wrangler.jsonc`. Mỗi lần gửi là một yêu cầu Worker và một tin nhắn Hibira.
+
+### Gửi từ cơ sở dữ liệu hoặc công cụ không cần code
+
+Khi tin nhắn bắt nguồn từ một thay đổi trong dữ liệu, hãy để nơi thấy thay đổi đó gửi bằng app secret: Edge Function của [Supabase](https://hibira.io/guides/supabase) hoặc Cloud Function của Firebase dùng thư viện server của Pusher, hoặc các node Hibira cho [n8n](https://hibira.io/guides/n8n), [Make](https://hibira.io/guides/make), [Activepieces](https://hibira.io/guides/activepieces) và [Node-RED](https://hibira.io/guides/node-red). Secret ở lại đó và không bao giờ tới trình duyệt.
+
 ## Triển khai không cần nút
 
 ```sh
@@ -103,3 +148,4 @@ npx wrangler deploy
 - **Đổi secret.** Sau khi đổi secret của ứng dụng trong cổng, chạy `npx wrangler secret put HIBIRA_SECRET` với giá trị mới.
 - **Chi phí.** Gói miễn phí của Workers có 100.000 yêu cầu mỗi ngày. Mỗi lần đăng ký kênh riêng tư hoặc presence là một yêu cầu.
 - **Tên miền riêng.** Trong **Settings → Domains & Routes** của Worker, bạn có thể đặt địa chỉ trên tên miền của mình, ví dụ `auth.example.com`.
+- **Trang trạng thái cài đặt.** Mở địa chỉ của chính Worker trong trình duyệt để xem đã cài đặt xong chưa, còn thiếu mục nào và các địa chỉ cần gọi. Trang hiển thị theo ngôn ngữ của trình duyệt và không bao giờ hiện giá trị của cài đặt.
