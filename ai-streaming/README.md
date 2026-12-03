@@ -118,3 +118,4 @@ npx wrangler deploy
   chat ID. Anyone can then use your model allocation, so keep the rate limit.
 - **Stopping.** `stop()` in the browser stops reading; the answer on the
   Worker runs to the end and is kept.
+- **Setup page.** Open the Worker's own address in a browser to see whether the setup is complete, which settings are missing and the addresses to call. It shows in your browser's language and never shows a setting's value.

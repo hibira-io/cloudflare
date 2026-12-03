@@ -53,3 +53,4 @@ npx wrangler deploy
 - **一个号码一笔订单。** pass 中带有票号（ticket ID）。源站会收到 `hibira_wr_<room>` cookie，可以用 [`verifyPass()`](https://github.com/hibira-io/waiting-room#readme) 或 `POST /apps/APP_ID/waiting_rooms/ROOM/verify` 校验，再拒绝同一票号的第二笔订单。
 - **源站要放在 Cloudflare 后面。** 校验在边缘进行，能直接访问源站的访客就能绕过。主机名要开启代理（橙色云朵），可以的话源站只接受 Cloudflare 的 IP。
 - **费用。** Workers 免费套餐每天包含 10 万次请求，且只计算受保护路由上的请求。排队的访客照常计入你的 Hibira 等候室套餐，与门口放在哪里无关。
+- **设置状态页。** 在设置 `HIBIRA_KEY` 和 `HIBIRA_SECRET` 之前，受保护的路由会按访客的语言显示设置状态页，列出缺少的设置（不会显示值），而不是报错。

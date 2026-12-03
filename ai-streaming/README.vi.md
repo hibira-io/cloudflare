@@ -91,3 +91,4 @@ npx wrangler deploy
 - **Câu trả lời dài.** Một câu trả lời chạy được tối đa 15 phút. `MAX_OUTPUT_TOKENS` (mặc định 2000) và `MAX_MESSAGES` (mặc định 40, số tin nhắn gửi cho mô hình và được lưu) giới hạn mỗi lần.
 - **Khách.** Với demo công khai, `ALLOW_GUESTS=true` cho phép trả lời không cần đăng nhập; trang gửi `user_id` trong body và dùng `guest-<user_id>-…` làm ID chat. Khi đó ai cũng dùng được hạn mức mô hình của bạn, nên hãy giữ giới hạn tốc độ.
 - **Dừng.** `stop()` trên trình duyệt chỉ dừng đọc; câu trả lời trên Worker vẫn chạy đến hết và được lưu.
+- **Trang trạng thái cài đặt.** Mở địa chỉ của chính Worker trong trình duyệt để xem đã cài đặt xong chưa, còn thiếu mục nào và các địa chỉ cần gọi. Trang hiển thị theo ngôn ngữ của trình duyệt và không bao giờ hiện giá trị của cài đặt.

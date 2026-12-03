@@ -9,11 +9,12 @@
 // Settings are Worker variables (see wrangler.jsonc); the app secret is the
 // HIBIRA_SECRET secret.
 import { protect } from '@hibira-io/waiting-room/server';
+import { statusPage } from './page.js';
 
 export default {
   async fetch(request, env) {
     const config = readConfig(env);
-    if (!config.ok) return misconfigured(config.missing);
+    if (!config.ok) return setupPage(request, env);
 
     const url = new URL(request.url);
     if (isProtected(url.pathname, config)) {
@@ -72,9 +73,16 @@ function forward(request, url, origin) {
   return fetch(new Request(target, request), { redirect: 'manual' });
 }
 
-function misconfigured(missing) {
-  return new Response(`Hibira waiting room: set ${missing.join(' and ')} on this Worker.\n`, {
-    status: 500,
-    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+// Shown on every route until the app key and secret are set.
+function setupPage(request, env) {
+  return statusPage(request, {
+    template: 'waiting-room',
+    settings: [
+      { name: 'HIBIRA_KEY', set: Boolean(env.HIBIRA_KEY), required: true },
+      { name: 'HIBIRA_SECRET', set: Boolean(env.HIBIRA_SECRET), required: true },
+      { name: 'HIBIRA_ROOM', set: Boolean(env.HIBIRA_ROOM), required: false },
+      { name: 'ORIGIN', set: Boolean(env.ORIGIN), required: false },
+    ],
+    status: 503,
   });
 }

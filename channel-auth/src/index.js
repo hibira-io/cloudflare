@@ -6,9 +6,15 @@
 // request; the Worker checks it, matches the channel against your rules and
 // signs the subscription with your app secret, which never leaves Cloudflare.
 //
+// With PUBLISH set, POST /publish also lets a signed-in visitor send events
+// (chat messages, reactions, status updates) without a backend: see
+// src/publish.js.
+//
 // Settings are Worker variables (see wrangler.jsonc). HIBIRA_SECRET, and
 // JWT_SECRET when you use one, are secrets.
 
+import { handlePublish } from './publish.js';
+import { statusPage } from './page.js';
 import { CHANNEL_CHARS, channelSafe, claim, cors, escape, hmac, identify, isOn, json, list, originAllowed, pickInfo, readForm, text } from './auth.js';
 
 export { hmac, verifyJwt, channelSafe, clearJwksCache } from './auth.js';
@@ -20,11 +26,19 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
 
     const url = new URL(request.url);
+    if (request.method === 'GET' && url.pathname === '/') return statusPage(request, setupStatus(env, config));
     const kind = route(url.pathname);
-    if (!kind) return text(404, 'Hibira auth endpoint: POST /pusher/auth or /pusher/user-auth\n', headers);
+    if (!kind) return text(404, 'Hibira auth endpoint: POST /pusher/auth, /pusher/user-auth or /publish\n', headers);
     if (request.method !== 'POST') return json(405, { error: 'POST only' }, headers);
     if (!config.ok) return json(500, { error: `set ${config.missing.join(' and ')} on this Worker` }, headers);
     if (!originAllowed(request, config)) return json(403, { error: 'origin not allowed' }, headers);
+
+    if (kind === 'publish') {
+      return handlePublish(request, env, config, headers, {
+        allowed: (channel, claims) => matchesAny(config.publishRules, channel, claims),
+        eventAllowed: (event) => matchesAny(config.publishEvents, event, {}),
+      });
+    }
 
     const form = await readForm(request);
     const socketId = form.get('socket_id') || '';
@@ -74,18 +88,44 @@ export function readConfig(env) {
     rules: list(env.CHANNELS ?? 'private-user-{id},presence-*'),
     guests,
     origins: list(env.ALLOWED_ORIGINS ?? '*'),
+    appId: env.HIBIRA_APP_ID || '',
+    host: env.HIBIRA_HOST || 'ws.hibira.io',
+    publishRules: list(env.PUBLISH ?? ''),
+    publishEvents: list(env.PUBLISH_EVENTS || '*'),
+  };
+}
+
+function setupStatus(env, config) {
+  const login = Boolean(env.JWT_SECRET) || config.guests;
+  return {
+    template: 'channel-auth',
+    settings: [
+      { name: 'HIBIRA_KEY', set: Boolean(env.HIBIRA_KEY), required: true },
+      { name: 'HIBIRA_SECRET', set: Boolean(env.HIBIRA_SECRET), required: true },
+      { name: 'JWKS_URL', set: Boolean(env.JWKS_URL), required: !login },
+      { name: 'JWT_SECRET', set: Boolean(env.JWT_SECRET), required: false },
+      { name: 'ALLOW_GUESTS', set: config.guests, required: false },
+      { name: 'PUBLISH', set: config.publishRules.length > 0, required: false },
+      ...(config.publishRules.length ? [{ name: 'HIBIRA_APP_ID', set: Boolean(config.appId), required: true }] : []),
+    ],
+    endpoints: ['POST /pusher/auth', 'POST /pusher/user-auth', ...(config.publishRules.length ? ['POST /publish'] : [])],
   };
 }
 
 export function channelAllowed(channel, claims, config) {
-  return config.rules.some((rule) => {
-    const re = ruleToRegExp(rule, claims, config);
-    return re ? re.test(channel) : false;
+  return matchesAny(config.rules, channel, claims);
+}
+
+function matchesAny(rules, name, claims) {
+  return rules.some((rule) => {
+    const re = ruleToRegExp(rule, claims);
+    return re ? re.test(name) : false;
   });
 }
 
 function route(pathname) {
   const p = pathname.replace(/\/+$/, '');
+  if (p.endsWith('/publish')) return 'publish';
   if (p.endsWith('/user-auth')) return 'user';
   if (p.endsWith('/auth')) return 'channel';
   return null;
@@ -106,7 +146,7 @@ function userRecord(identity, config) {
 function ruleToRegExp(rule, claims) {
   let missing = false;
   const source = rule.split(/(\{[A-Za-z0-9_.:-]+\}|\*)/).map((part) => {
-    if (part === '*') return '[A-Za-z0-9_\\-=@,.;]*';
+    if (part === '*') return '[A-Za-z0-9_\\-=@,.;:]*';
     const m = part.match(/^\{(.+)\}$/);
     if (!m) return escape(part);
     const value = claim(claims, m[1]);

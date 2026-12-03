@@ -14,6 +14,7 @@ import { createHash, createHmac } from 'node:crypto';
 import { DurableObject } from 'cloudflare:workers';
 import { convertToModelMessages, streamText } from 'ai';
 import { publishUIMessageStream } from '@hibira-io/ai-sdk/server';
+import { statusPage } from './page.js';
 import { channelSafe, cors, escape, hmac, identify, isOn, json, list, originAllowed, readForm, text } from './auth.js';
 
 const CHAT_ID = /^[A-Za-z0-9_\-=@,.;]{1,140}$/;
@@ -23,6 +24,7 @@ export default {
     const config = readConfig(env);
     const headers = cors(request, config);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+    if (request.method === 'GET' && new URL(request.url).pathname === '/') return statusPage(request, setupStatus(env));
     if (!config.ok) return json(500, { error: `set ${config.missing.join(' and ')} on this Worker` }, headers);
     if (!originAllowed(request, config)) return json(403, { error: 'origin not allowed' }, headers);
 
@@ -118,6 +120,25 @@ export class ChatRoom extends DurableObject {
     });
     return publishUIMessageStream(hibiraClient(this.env), { chatId, runId, stream });
   }
+}
+
+function setupStatus(env) {
+  const login = Boolean(env.JWT_SECRET) || isOn(env.ALLOW_GUESTS);
+  const model = typeof env.MODEL === 'string' ? env.MODEL : '';
+  return {
+    template: 'ai-streaming',
+    settings: [
+      { name: 'HIBIRA_APP_ID', set: Boolean(env.HIBIRA_APP_ID), required: true },
+      { name: 'HIBIRA_KEY', set: Boolean(env.HIBIRA_KEY), required: true },
+      { name: 'HIBIRA_SECRET', set: Boolean(env.HIBIRA_SECRET), required: true },
+      { name: 'JWKS_URL', set: Boolean(env.JWKS_URL), required: !login },
+      { name: 'ALLOW_GUESTS', set: isOn(env.ALLOW_GUESTS), required: false },
+      ...(model.startsWith('anthropic/') ? [{ name: 'ANTHROPIC_API_KEY', set: Boolean(env.ANTHROPIC_API_KEY), required: true }] : []),
+      ...(model.startsWith('openai/') ? [{ name: 'OPENAI_API_KEY', set: Boolean(env.OPENAI_API_KEY), required: true }] : []),
+      ...(!model || model.startsWith('@cf/') ? [{ name: 'AI', set: Boolean(env.AI), required: true }] : []),
+    ],
+    endpoints: ['POST /api/chat', 'GET /api/chat/<id>', 'POST /pusher/auth'],
+  };
 }
 
 export function readConfig(env) {
