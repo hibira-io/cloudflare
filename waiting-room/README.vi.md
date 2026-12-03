@@ -46,6 +46,26 @@ npx wrangler deploy
 
 Để thử trên máy, đặt `HIBIRA_SECRET=...` vào `.dev.vars` rồi chạy `npx wrangler dev --var ORIGIN:https://shop.example.com`.
 
+## Bảng điều khiển
+
+Worker cũng có thể phục vụ bảng điều khiển trực tiếp của phòng chờ ngay trên tên miền của bạn: số người, mở, tạm dừng, hết vé, tốc độ cho vào, cho vào ngay và thông báo trên trang chờ. Nhân viên đăng nhập bằng tài khoản hibira.io của chính họ, nên bạn không phải viết mã quản trị nào. Mọi gói phòng chờ trả phí và vé sự kiện đều có tính năng này.
+
+1. Đặt `ADMIN_PATH` (ví dụ `/hibira-admin`) và `HIBIRA_APP_ID` (app ID của bạn, trên trang ứng dụng).
+2. Trong cài đặt phòng chờ tại hibira.io, thêm origin của Worker (ví dụ `https://shop.example.com`) vào danh sách trang được nhúng bảng (`embed_origins`).
+3. Nếu Worker chạy trên route, hãy thêm cả route cho bảng, ví dụ `shop.example.com/hibira-admin*`.
+4. Mở `https://shop.example.com/hibira-admin` và đăng nhập bằng Hibira. Lần đầu, hibira.io sẽ yêu cầu bạn xác nhận.
+
+Ai vào được: chủ sở hữu ứng dụng và các thành viên trong nhóm của ứng dụng trên hibira.io. Thành viên có vai trò viewer chỉ được xem. Khi bạn gỡ ai đó khỏi nhóm, bảng của họ dừng ngay, và mọi thay đổi đều nằm trong nhật ký hoạt động kèm email của thành viên.
+
+| Cài đặt | Cần nhập |
+| --- | --- |
+| `ADMIN_PATH` | Đường dẫn của bảng, ví dụ `/hibira-admin`. Để trống là tắt |
+| `HIBIRA_APP_ID` | App ID của bạn, trên trang ứng dụng |
+| `ADMIN_ROLE` | `operator` (mặc định) hoặc `viewer`. Thành viên nhóm là viewer thì luôn chỉ được xem |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | Tùy chọn: dùng Cloudflare Access thay cho đăng nhập Hibira. Team domain của bạn (`acme.cloudflareaccess.com`) và AUD tag của ứng dụng Access. Ai được Access cho qua đều nhận `ADMIN_ROLE` |
+
+Với Cloudflare Access, nhân viên không cần tài khoản hibira.io, nhưng hãy đặt ứng dụng Access lên đường dẫn của bảng trước.
+
 ## Nên biết
 
 - **Bảo trì và mở lại.** Cứ để Worker nguyên trong lúc bảo trì theo kế hoạch: đặt khung giờ bảo trì cho phòng trong cổng, hàng đợi sẽ đứng yên, khách giữ nguyên chỗ và trang chờ hiển thị thời điểm mở lại. Chế độ làm nóng bắt đầu hàng đợi ở một phần mười tốc độ khi mở lại rồi tăng dần đến tốc độ đầy đủ. Worker không cần thay đổi gì.

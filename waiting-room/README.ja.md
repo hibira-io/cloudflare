@@ -46,6 +46,26 @@ npx wrangler deploy
 
 ローカルで試すときは `.dev.vars` に `HIBIRA_SECRET=...` を書き、`npx wrangler dev --var ORIGIN:https://shop.example.com` を実行します。
 
+## コントロールパネル
+
+Worker は自分のドメインで待合室のライブ操作パネルも提供できます。人数、オープン・一時停止・完売、入場ペース、今すぐ入場、待機ページのお知らせを操作できます。スタッフは自分の hibira.io アカウントでサインインするので、管理画面のコードを書く必要はありません。有料の待合室プランとイベントパスすべてに含まれています。
+
+1. `ADMIN_PATH`（例：`/hibira-admin`）と `HIBIRA_APP_ID`（アプリページにあるアプリ ID）を設定します。
+2. hibira.io の待合室設定で、Worker のオリジン（例：`https://shop.example.com`）をパネルの埋め込み許可サイト（`embed_origins`）に追加します。
+3. Worker をルートで動かしている場合は、`shop.example.com/hibira-admin*` のようにパネル用のルートも追加します。
+4. `https://shop.example.com/hibira-admin` を開き、Hibira でサインインします。初回は hibira.io で確認を求められます。
+
+入れるのは、アプリの所有者と hibira.io 上のチームメンバーです。viewer ロールのメンバーは閲覧のみ。チームから外すとその人のパネルはすぐに使えなくなり、すべての操作はメンバーのメールアドレスとともにアクティビティログに残ります。
+
+| 設定 | 入力する内容 |
+| --- | --- |
+| `ADMIN_PATH` | パネルのパス。例：`/hibira-admin`。空にすると無効 |
+| `HIBIRA_APP_ID` | アプリページにあるアプリ ID |
+| `ADMIN_ROLE` | `operator`（既定）または `viewer`。チームの viewer はどちらでも閲覧のみ |
+| `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD` | 任意：Hibira サインインの代わりに Cloudflare Access を使います。チームドメイン（`acme.cloudflareaccess.com`）と Access アプリケーションの AUD タグ。Access が通した人は全員 `ADMIN_ROLE` になります |
+
+Cloudflare Access を使う場合、スタッフに hibira.io アカウントは不要です。先にパネルのパスへ Access アプリケーションを設定してください。
+
 ## 知っておくと便利なこと
 
 - **メンテナンスと再開。** 計画メンテナンス中も Worker はそのままで構いません。ポータルでルームにメンテナンス時間を設定すると、列は止まったまま訪問者は順番を保ち、待機ページには再開時刻が表示されます。ウォームアップを使うと、再開時は 10 分の 1 のペースから始めて徐々に全速まで上げます。Worker 側の変更はありません。
