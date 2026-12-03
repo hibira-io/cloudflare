@@ -22,11 +22,11 @@ const CLIENT_NAME = 'Waiting room control panel';
 const enc = new TextEncoder();
 
 export function readAdmin(env) {
-  const path = String(env.ADMIN_PATH || '').trim().replace(/\/+$/, '');
+  const path = trimSlashes(String(env.ADMIN_PATH || '').trim());
   if (!path) return null;
   if (!/^\/[A-Za-z0-9._~\/-]+$/.test(path)) return { path, error: 'ADMIN_PATH must be a path such as /hibira-admin' };
   if (!env.HIBIRA_APP_ID) return { path, error: 'set HIBIRA_APP_ID (your app ID, on the app page at hibira.io) to use ADMIN_PATH' };
-  const team = String(env.ACCESS_TEAM_DOMAIN || '').trim().replace(/\/+$/, '');
+  const team = trimSlashes(String(env.ACCESS_TEAM_DOMAIN || '').trim());
   const access = team && env.ACCESS_AUD
     ? { issuer: team.startsWith('https://') ? team : `https://${team}`, audience: String(env.ACCESS_AUD).trim() }
     : null;
@@ -35,7 +35,7 @@ export function readAdmin(env) {
   return {
     path,
     appId: String(env.HIBIRA_APP_ID).trim(),
-    hibira: String(env.HIBIRA_URL || 'https://hibira.io').replace(/\/+$/, ''),
+    hibira: trimSlashes(String(env.HIBIRA_URL || 'https://hibira.io')),
     access,
     role,
   };
@@ -224,6 +224,12 @@ function cookie(name, value, maxAge) {
 
 function randomToken() {
   return b64url(crypto.getRandomValues(new Uint8Array(24)));
+}
+
+function trimSlashes(s) {
+  let end = s.length;
+  while (end > 0 && s[end - 1] === '/') end--;
+  return s.slice(0, end);
 }
 
 function b64url(bytes) {

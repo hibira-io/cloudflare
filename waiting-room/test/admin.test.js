@@ -154,7 +154,7 @@ test('off, misconfigured, and the queue still in front of the rest', async () =>
   try {
     const off = await worker.fetch(new Request(`${BASE}/hibira-admin`), { ...env, ADMIN_PATH: '' });
     assert.equal(off.status, 302);
-    assert.match(off.headers.get('location'), /^https:\/\/ws.hibira.io\/wait\//);
+    assert.match(off.headers.get('location'), /^https:\/\/ws\.hibira\.io\/wait\//);
     const noApp = await worker.fetch(new Request(`${BASE}/hibira-admin`), { ...env, HIBIRA_APP_ID: '' });
     assert.equal(noApp.status, 500);
     assert.match(await noApp.text(), /HIBIRA_APP_ID/);
