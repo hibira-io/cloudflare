@@ -57,7 +57,9 @@ export async function handlePublish(request, env, config, headers, { allowed, ev
   return json(200, { ok: true }, headers);
 }
 
-// Signed like the Pusher HTTP API (POST /apps/<id>/events).
+// Signed like the Pusher HTTP API (POST /apps/<id>/events). body_md5 is the
+// body checksum that API requires; the HMAC-SHA256 signature is what proves
+// the request came from you.
 export async function trigger(config, payload) {
   const path = `/apps/${config.appId}/events`;
   const body = JSON.stringify(payload);
