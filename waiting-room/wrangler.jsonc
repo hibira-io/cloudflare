@@ -20,7 +20,18 @@
     // The waiting page's language, for example ja; empty follows the browser.
     "HIBIRA_LANG": "",
     // "true" lets visitors through if the waiting page can't be reached.
-    "FAIL_OPEN": "false"
+    "FAIL_OPEN": "false",
+    // The live control panel's path, for example /hibira-admin; empty is off.
+    // Staff sign in with their hibira.io account (see the README).
+    "ADMIN_PATH": "",
+    // Your app ID (the app page at hibira.io), needed for the control panel.
+    "HIBIRA_APP_ID": "",
+    // operator, or viewer to only look. A viewer team member only looks anyway.
+    "ADMIN_ROLE": "operator",
+    // Optional: Cloudflare Access instead of Hibira sign-in, for example
+    // acme.cloudflareaccess.com, and the Access application's AUD tag.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
   }
   // Put the Worker in front of your site with a route, for example:
   // "routes": [{ "pattern": "shop.example.com/drop*", "zone_name": "example.com" }]

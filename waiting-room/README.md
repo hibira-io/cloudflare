@@ -63,6 +63,40 @@ npx wrangler deploy
 For local testing, put `HIBIRA_SECRET=...` in `.dev.vars` and run
 `npx wrangler dev --var ORIGIN:https://shop.example.com`.
 
+## Control panel
+
+The Worker can also serve the room's live control panel on your own domain:
+the numbers, open, pause, sold out, the admission rate, admit now and the
+waiting page notice. Your staff sign in with their hibira.io account, so
+there is no admin code to write. Every paid waiting room plan and the event
+pass include it.
+
+1. Set `ADMIN_PATH` (for example `/hibira-admin`) and `HIBIRA_APP_ID` (your
+   app ID, on the app page).
+2. In the room's settings at hibira.io, add the Worker's origin (for example
+   `https://shop.example.com`) to the sites that may embed the panel
+   (`embed_origins`).
+3. If the Worker runs on a route, add a route for the panel too, such as
+   `shop.example.com/hibira-admin*`.
+4. Open `https://shop.example.com/hibira-admin` and sign in with Hibira. The
+   first time, hibira.io asks you to confirm the sign-in.
+
+Who gets in: the app's owner and the members of its team at hibira.io. A
+team member with the viewer role only looks. Removing someone from the team
+ends their panel at once, and every change shows in the activity log under
+the member's email.
+
+| Setting | What to enter |
+| --- | --- |
+| `ADMIN_PATH` | Where the panel lives, for example `/hibira-admin`. Empty turns it off |
+| `HIBIRA_APP_ID` | Your app ID, from the app page |
+| `ADMIN_ROLE` | `operator` (default) or `viewer`. A viewer team member stays a viewer either way |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | Optional: use Cloudflare Access instead of Hibira sign-in. Your team domain (`acme.cloudflareaccess.com`) and the Access application's AUD tag. Everyone Access lets in gets `ADMIN_ROLE` |
+
+With Cloudflare Access, staff need no hibira.io account: put an Access
+application on the panel's path first. Maintenance windows and the other
+room settings stay in the portal.
+
 ## Good to know
 
 - **Maintenance and reopening.** Leave the Worker in place during planned

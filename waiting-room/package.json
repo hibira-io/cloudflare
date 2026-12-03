@@ -1,8 +1,8 @@
 {
   "name": "hibira-waiting-room-worker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "A Hibira virtual waiting room as a Cloudflare Worker in front of your site",
+  "description": "A Hibira virtual waiting room, and its live control panel, as a Cloudflare Worker in front of your site",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
@@ -40,6 +40,21 @@
       },
       "FAIL_OPEN": {
         "description": "`true` lets visitors through if the waiting page can't be reached, instead of holding them."
+      },
+      "ADMIN_PATH": {
+        "description": "Optional: serve the room's live control panel here, for example `/hibira-admin`. Staff sign in with their hibira.io account. Empty turns it off."
+      },
+      "HIBIRA_APP_ID": {
+        "description": "Your app ID, from the app page. Needed for the control panel."
+      },
+      "ADMIN_ROLE": {
+        "description": "`operator` (default) or `viewer`, who only looks. A viewer on your hibira.io team only looks either way."
+      },
+      "ACCESS_TEAM_DOMAIN": {
+        "description": "Optional: lock the control panel with Cloudflare Access instead of Hibira sign-in. Your team domain, for example `acme.cloudflareaccess.com`."
+      },
+      "ACCESS_AUD": {
+        "description": "With `ACCESS_TEAM_DOMAIN`: your Access application's AUD tag."
       }
     }
   }

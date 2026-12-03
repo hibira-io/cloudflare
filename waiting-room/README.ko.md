@@ -46,6 +46,26 @@ npx wrangler deploy
 
 로컬에서 테스트할 때는 `.dev.vars`에 `HIBIRA_SECRET=...`을 넣고 `npx wrangler dev --var ORIGIN:https://shop.example.com`을 실행하세요.
 
+## 컨트롤 패널
+
+Worker는 내 도메인에서 대기실의 실시간 컨트롤 패널도 제공할 수 있습니다. 인원, 열기·일시 정지·매진, 입장 속도, 지금 입장, 대기 페이지 공지를 다룹니다. 직원은 자신의 hibira.io 계정으로 로그인하므로 관리자 코드를 따로 작성할 필요가 없습니다. 모든 유료 대기실 플랜과 이벤트 패스에 포함되어 있습니다.
+
+1. `ADMIN_PATH`(예: `/hibira-admin`)와 `HIBIRA_APP_ID`(앱 페이지의 앱 ID)를 설정합니다.
+2. hibira.io의 대기실 설정에서 Worker의 오리진(예: `https://shop.example.com`)을 패널 임베드 허용 사이트(`embed_origins`)에 추가합니다.
+3. Worker를 라우트로 실행한다면 `shop.example.com/hibira-admin*`처럼 패널용 라우트도 추가합니다.
+4. `https://shop.example.com/hibira-admin`을 열고 Hibira로 로그인합니다. 처음에는 hibira.io에서 확인을 요청합니다.
+
+들어올 수 있는 사람: 앱 소유자와 hibira.io에서 해당 팀의 멤버입니다. viewer 역할 멤버는 보기만 할 수 있습니다. 팀에서 제외하면 그 사람의 패널은 즉시 끊기고, 모든 변경은 멤버의 이메일과 함께 활동 기록에 남습니다.
+
+| 설정 | 입력할 내용 |
+| --- | --- |
+| `ADMIN_PATH` | 패널 경로. 예: `/hibira-admin`. 비우면 꺼집니다 |
+| `HIBIRA_APP_ID` | 앱 페이지의 앱 ID |
+| `ADMIN_ROLE` | `operator`(기본) 또는 `viewer`. 팀의 viewer는 어느 쪽이든 보기만 가능 |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | 선택: Hibira 로그인 대신 Cloudflare Access를 사용합니다. 팀 도메인(`acme.cloudflareaccess.com`)과 Access 애플리케이션의 AUD 태그. Access를 통과한 모든 사람은 `ADMIN_ROLE`을 받습니다 |
+
+Cloudflare Access를 쓰면 직원에게 hibira.io 계정이 필요 없습니다. 먼저 패널 경로에 Access 애플리케이션을 설정하세요. 점검 시간 등 다른 대기실 설정은 포털에서 합니다.
+
 ## 알아두면 좋은 점
 
 - **점검과 재개.** 계획된 점검 중에도 Worker는 그대로 두세요. 포털에서 방에 점검 시간을 설정하면 줄은 멈추고 방문자는 자리를 지키며, 대기 페이지에 재개 시간이 표시됩니다. 워밍업을 쓰면 다시 움직일 때 10분의 1 속도로 시작해 점차 전속력으로 올라갑니다. Worker는 바꿀 것이 없습니다.

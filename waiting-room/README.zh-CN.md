@@ -46,6 +46,26 @@ npx wrangler deploy
 
 本地测试时，把 `HIBIRA_SECRET=...` 写进 `.dev.vars`，再运行 `npx wrangler dev --var ORIGIN:https://shop.example.com`。
 
+## 控制台
+
+Worker 也能在你自己的域名上提供等候室的实时控制台：人数、开放、暂停、售罄、放行速度、立即放行和等候页公告。员工用自己的 hibira.io 账号登录，你不用写任何后台代码。所有付费等候室方案和单次活动通行证都包含这个功能。
+
+1. 设置 `ADMIN_PATH`（例如 `/hibira-admin`）和 `HIBIRA_APP_ID`（你的 app ID，在 app 页面）。
+2. 在 hibira.io 的等候室设置里，把 Worker 的地址（例如 `https://shop.example.com`）加入允许嵌入面板的网站（`embed_origins`）。
+3. 如果 Worker 挂在路由上，也为控制台加一条路由，例如 `shop.example.com/hibira-admin*`。
+4. 打开 `https://shop.example.com/hibira-admin`，用 Hibira 账号登录。第一次登录时 hibira.io 会请你确认。
+
+谁能进来：app 的所有者和 hibira.io 上这个团队的成员。角色为 viewer 的成员只能查看。把人移出团队，他的控制台会立即失效；每次操作都会记录在活动日志里，显示成员的邮箱。
+
+| 设置 | 填什么 |
+| --- | --- |
+| `ADMIN_PATH` | 控制台的路径，例如 `/hibira-admin`。留空即关闭 |
+| `HIBIRA_APP_ID` | 你的 app ID，在 app 页面 |
+| `ADMIN_ROLE` | `operator`（默认）或 `viewer`。团队中的 viewer 无论如何都只能查看 |
+| `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD` | 可选：改用 Cloudflare Access 代替 Hibira 登录。填你的 team domain（`acme.cloudflareaccess.com`）和 Access 应用的 AUD tag。Access 放行的人都获得 `ADMIN_ROLE` |
+
+使用 Cloudflare Access 时，员工不需要 hibira.io 账号，但要先在控制台路径上配置 Access 应用。维护时段和其他等候室设置仍在后台调整。
+
 ## 注意事项
 
 - **维护与重新开放。** 计划内维护时 Worker 无需改动：在控制台为等候室设置维护时段，队伍会暂停、访客保留位置，等候页会显示恢复时间。配合预热，重新开放时先以十分之一的速度放行，再逐步提升到全速。Worker 完全不用改。

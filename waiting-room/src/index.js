@@ -7,8 +7,10 @@
 // cookie. Everyone else goes straight to your origin.
 //
 // Settings are Worker variables (see wrangler.jsonc); the app secret is the
-// HIBIRA_SECRET secret.
+// HIBIRA_SECRET secret. With ADMIN_PATH set, the Worker also serves the
+// room's live control panel there (src/admin.js).
 import { protect } from '@hibira-io/waiting-room/server';
+import { handleAdmin, isAdminPath, readAdmin } from './admin.js';
 
 export default {
   async fetch(request, env) {
@@ -16,6 +18,7 @@ export default {
     if (!config.ok) return misconfigured(config.missing);
 
     const url = new URL(request.url);
+    if (isAdminPath(url.pathname, config.admin)) return handleAdmin(request, url, config.admin, config.room);
     if (isProtected(url.pathname, config)) {
       const blocked = await protect(request, config.room);
       if (blocked) return blocked;
@@ -40,6 +43,7 @@ export function readConfig(env) {
     protect: patterns(env.PROTECT_PATHS ?? '/*'),
     skip: patterns(env.SKIP_PATHS ?? ''),
     origin: env.ORIGIN ? new URL(env.ORIGIN) : null,
+    admin: readAdmin(env),
   };
 }
 
