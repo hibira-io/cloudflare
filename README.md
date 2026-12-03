@@ -9,7 +9,7 @@ the Workers free plan.
 | Template | What it does | Deploy |
 | --- | --- | --- |
 | [`channel-auth`](channel-auth) | The auth endpoint for private and presence channels and user sign-in, using the JWTs your login already issues (Clerk, Auth0, Supabase, Firebase). For sites and apps with no backend. | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/channel-auth) |
-| [Waiting room](https://github.com/hibira-io/waiting-room/tree/main/templates/cloudflare) | A virtual waiting room in front of any site behind Cloudflare, with no code changes. | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/waiting-room/tree/main/templates/cloudflare) |
+| [`waiting-room`](waiting-room) | A virtual waiting room in front of any site behind Cloudflare, with no code changes. Uses [`@hibira-io/waiting-room`](https://github.com/hibira-io/waiting-room). | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/waiting-room) |
 
 Each folder has its own README with the settings and a way to deploy without
 the button.
