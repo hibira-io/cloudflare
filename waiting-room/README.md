@@ -1,5 +1,7 @@
 # Hibira waiting room as a Cloudflare Worker
 
+**English** · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [ไทย](README.th.md) · [Tiếng Việt](README.vi.md)
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/waiting-room)
 
 A ready-to-deploy Worker that puts a [Hibira](https://hibira.io) waiting room
@@ -76,7 +78,3 @@ For local testing, put `HIBIRA_SECRET=...` in `.dev.vars` and run
 - **Cost.** The Workers free plan covers 100,000 requests a day, and only
   requests on your protected routes count. Queued visitors count against
   your Hibira waiting room plan as usual, wherever the gate runs.
-
-## 中文摘要
-
-這是一個可以一鍵部署到你自己 Cloudflare 帳號的 Worker，放在網站前面當等候室的門口。按上方 **Deploy to Cloudflare**，填入 `HIBIRA_KEY`、`HIBIRA_SECRET`、`HIBIRA_ROOM` 和要保護的路徑，再到 Worker 的 **Settings → Domains & Routes** 加上路由（例如 `shop.example.com/drop*`）就完成了。沒有 pass 的訪客會被導到 Hibira 排隊頁，輪到時帶著簽名 pass 回來，Worker 在邊緣直接驗證（不用連回 Hibira）後放行到你的原站。排隊速度、暫停、放人、結束都在 Hibira 後台操作，不用重新部署。Workers 免費方案每天 10 萬次請求，只有受保護路由上的請求會計算。

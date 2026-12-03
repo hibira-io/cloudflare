@@ -1,0 +1,105 @@
+# การยืนยันช่อง Hibira บน Cloudflare Worker
+
+[English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **ไทย** · [Tiếng Việt](README.vi.md)
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/channel-auth)
+
+ช่องส่วนตัวและช่อง presence ของ [Hibira](https://hibira.io) ต้องมี endpoint สำหรับยืนยันตัวตน คือเซิร์ฟเวอร์เล็ก ๆ ที่ตรวจว่าผู้เข้าชมเป็นใคร แล้วเซ็นการสมัครรับช่องด้วยซีเคร็ตของแอป Worker นี้คือ endpoint นั้น ทำงานบนบัญชี Cloudflare ของคุณเอง เหมาะกับเว็บไซต์และแอปที่ไม่มีแบ็กเอนด์ของตัวเอง เช่น เว็บไซต์แบบสแตติก Jamstack หน้า Webflow หรือ Framer และแอปมือถือที่ล็อกอินด้วย Clerk, Auth0, Supabase หรือ Firebase
+
+## ทำงานอย่างไร
+
+- ระบบล็อกอินของเว็บไซต์ไม่ต้องเปลี่ยน เบราว์เซอร์จะส่งโทเค็นของผู้ใช้ (JWT จากบริการล็อกอิน) ไปพร้อมคำขอยืนยันตัวตน
+- Worker ตรวจโทเค็นด้วยคีย์สาธารณะของบริการล็อกอิน แล้วตรวจช่องตามกฎของคุณ เช่น "ผู้ใช้เข้าร่วม `private-user-<ID ของตัวเอง>` และช่อง `presence-` ใดก็ได้"
+- เมื่อผ่าน จะเซ็นด้วยซีเคร็ตของแอปและตอบกลับในรูปแบบที่ pusher-js, Laravel Echo และไคลเอนต์ Pusher อื่น ๆ ต้องการ ซีเคร็ตไม่ออกจาก Cloudflare และไม่มีการเก็บข้อมูลใด ๆ
+- ยังเซ็นการล็อกอินของผู้ใช้ (`pusher.signin()`) ด้วย ซึ่ง Chat API และอีเวนต์ server-to-user ใช้งาน
+
+การเชื่อมต่อและข้อความยังนับตามแพ็กเกจ Hibira ของคุณตามปกติ
+
+## ดีพลอย
+
+1. เปิดแอปใน [พอร์ทัล Hibira](https://hibira.io/console) แล้วคัดลอกคีย์และซีเคร็ต
+2. กด **Deploy to Cloudflare** ด้านบน แล้วกรอก:
+
+   | การตั้งค่า | สิ่งที่ต้องกรอก |
+   | --- | --- |
+   | `HIBIRA_KEY` | คีย์ของแอป |
+   | `HIBIRA_SECRET` | ซีเคร็ตของแอป (เก็บเป็น secret) |
+   | `JWKS_URL` | คีย์สาธารณะของบริการล็อกอิน (ดูตารางด้านล่าง) |
+   | `JWT_ISSUER` | ค่า `iss` ในโทเค็น ไม่บังคับ แต่แนะนำ |
+   | `JWT_AUDIENCE` | ค่า `aud` ในโทเค็น หากบริการล็อกอินกำหนดไว้ |
+   | `CHANNELS` | ช่องที่ผู้ใช้ที่ล็อกอินเข้าร่วมได้ ค่าเริ่มต้น `private-user-{id},presence-*` |
+   | `USER_INFO` | claim ที่สมาชิกคนอื่นเห็นในช่อง presence ค่าเริ่มต้น `name,picture` |
+   | `ALLOWED_ORIGINS` | ที่อยู่เว็บไซต์ของคุณ เช่น `https://shop.example.com` ส่วน `*` คืออนุญาตทั้งหมด |
+
+3. ตั้งให้ไคลเอนต์ชี้มาที่ Worker นี้:
+
+   ```js
+   const pusher = new Pusher('YOUR_APP_KEY', {
+     cluster: 'hkg', // required by pusher-js, unused once wsHost is set
+     wsHost: 'ws.hibira.io',
+     forceTLS: true,
+     enabledTransports: ['ws', 'wss'],
+     channelAuthorization: {
+       endpoint: 'https://hibira-channel-auth.YOUR-SUBDOMAIN.workers.dev/pusher/auth',
+       headersProvider: () => ({ Authorization: `Bearer ${getToken()}` }),
+     },
+     userAuthentication: {
+       endpoint: 'https://hibira-channel-auth.YOUR-SUBDOMAIN.workers.dev/pusher/user-auth',
+       headersProvider: () => ({ Authorization: `Bearer ${getToken()}` }),
+     },
+   });
+   pusher.subscribe(`private-user-${userId}`);
+   ```
+
+   `getToken()` คืนค่าโทเค็นล็อกอินปัจจุบัน เช่น `await clerk.session.getToken()` หรือ `access_token` ของเซสชัน Supabase ไคลเอนต์ที่ส่ง header ไม่ได้ สามารถส่งเป็นฟิลด์ฟอร์ม `token` แทนได้
+
+### บริการล็อกอิน
+
+| บริการ | `JWKS_URL` | `JWT_ISSUER` | `JWT_AUDIENCE` |
+| --- | --- | --- | --- |
+| Clerk | `https://YOUR-FRONTEND-API/.well-known/jwks.json` | `https://YOUR-FRONTEND-API` | |
+| Auth0 | `https://YOUR-TENANT.auth0.com/.well-known/jwks.json` | `https://YOUR-TENANT.auth0.com/` | API identifier ของคุณ |
+| Supabase | `https://PROJECT.supabase.co/auth/v1/.well-known/jwks.json` | `https://PROJECT.supabase.co/auth/v1` | `authenticated` |
+| Firebase | `https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com` | `https://securetoken.google.com/PROJECT-ID` | `PROJECT-ID` |
+| Cloudflare Access | `https://TEAM.cloudflareaccess.com/cdn-cgi/access/certs` | `https://TEAM.cloudflareaccess.com` | แท็ก AUD ของแอปพลิเคชัน |
+| เซิร์ฟเวอร์ของคุณเอง | ที่อยู่ JWKS ของเซิร์ฟเวอร์ หรือตั้ง secret `JWT_SECRET` สำหรับโทเค็น HS256 | | |
+
+รองรับโทเค็น RS256, ES256 และ HS256 และต้องมี `exp` โปรเจกต์ Supabase ที่ยังใช้ JWT secret แบบเดิม ให้เว้น `JWKS_URL` ว่างไว้และรัน `npx wrangler secret put JWT_SECRET` Supabase เก็บชื่อไว้ใต้ `user_metadata` จึงควรตั้ง `USER_INFO` เป็น `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`
+
+หากใช้ Cloudflare Access ให้วาง Worker บน route ใต้โฮสต์เนมที่ป้องกันไว้ เช่น `admin.example.com/pusher/*` Access จะส่งโทเค็นใน header `Cf-Access-Jwt-Assertion` ให้เอง ไคลเอนต์จึงไม่ต้องตั้ง `headersProvider`
+
+## กฎของช่อง
+
+`CHANNELS` คั่นด้วยจุลภาค ในแต่ละกฎ `{id}` คือ ID ผู้ใช้ (claim `sub` หรือ claim ที่ระบุใน `USER_ID_CLAIM`) `{ชื่อใดก็ได้}` คือ claim ชื่อเดียวกันในโทเค็น (ใช้จุดเพื่อเข้าถึงฟิลด์ซ้อน) และ `*` คือส่วนที่เหลือของชื่อ
+
+| กฎ | ผู้ใช้เข้าร่วมได้ |
+| --- | --- |
+| `private-user-{id}` | เฉพาะช่องส่วนตัวของตัวเอง |
+| `presence-*` | ช่อง presence ใดก็ได้ |
+| `private-org-{org_id}-*` | ช่องส่วนตัวขององค์กรตัวเอง จาก claim `org_id` |
+| `presence-room-*,private-user-{id}` | ห้องเกมและช่องของตัวเอง |
+
+อักขระที่ใช้ในชื่อช่องไม่ได้จะถูกแทนด้วย `_` ดังนั้น `auth0|abc` ของ Auth0 จะเข้าร่วม `private-user-auth0_abc` ช่องสาธารณะไม่ต้องยืนยันตัวตน และช่อง `private-encrypted-` จะไม่ถูกเซ็นที่นี่
+
+## ผู้เยี่ยมชม
+
+สำหรับเกมหรือเดโมที่ไม่มีการล็อกอิน ให้ตั้ง `ALLOW_GUESTS` เป็น `true` คำขอที่ไม่มีโทเค็นจะได้ ID เป็น `guest-<user_id ที่ส่งมา>` และชื่อที่ส่งมา โดยใช้กฎ `CHANNELS` เดียวกัน ID ของผู้เยี่ยมชมขึ้นต้นด้วย `guest-` เสมอ จึงไม่มีทางได้ช่องส่วนตัวของผู้ใช้ที่ล็อกอิน
+
+## ดีพลอยโดยไม่ใช้ปุ่ม
+
+```sh
+git clone --depth 1 https://github.com/hibira-io/cloudflare.git
+cd cloudflare/channel-auth
+npm install
+npx wrangler secret put HIBIRA_SECRET
+# set HIBIRA_KEY, JWKS_URL and the rules in wrangler.jsonc, then:
+npx wrangler deploy
+```
+
+`npm test` จะรันเทสต์ สำหรับทดสอบในเครื่อง ให้ใส่ `HIBIRA_SECRET=...` ใน `.dev.vars` แล้วรัน `npx wrangler dev`
+
+## ควรรู้
+
+- **เปลี่ยนซีเคร็ต** หลังเปลี่ยนซีเคร็ตของแอปในพอร์ทัล ให้รัน `npx wrangler secret put HIBIRA_SECRET` ด้วยค่าใหม่
+- **ค่าใช้จ่าย** แพ็กเกจฟรีของ Workers รองรับ 100,000 คำขอต่อวัน การสมัครรับช่องส่วนตัวหรือ presence หนึ่งครั้งนับเป็นหนึ่งคำขอ
+- **โดเมนของคุณเอง** ใน **Settings → Domains & Routes** ของ Worker คุณตั้งที่อยู่บนโดเมนของคุณได้ เช่น `auth.example.com`

@@ -64,7 +64,7 @@ export function clearJwksCache() {
 
 export async function identify(request, form, config) {
   const bearer = (request.headers.get('Authorization') || '').match(/^Bearer\s+(.+)$/i);
-  const token = bearer ? bearer[1].trim() : form.get('token') || '';
+  const token = bearer ? bearer[1].trim() : request.headers.get('Cf-Access-Jwt-Assertion') || form.get('token') || '';
   if (token && (config.jwksUrl || config.jwtSecret)) {
     const result = await verifyJwt(token, config);
     if (!result.ok) return { ok: false, status: 401, error: result.error };

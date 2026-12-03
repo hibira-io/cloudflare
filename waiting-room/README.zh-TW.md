@@ -1,0 +1,54 @@
+# Hibira 等候室 Cloudflare Worker
+
+[English](README.md) · **繁體中文** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [ไทย](README.th.md) · [Tiếng Việt](README.vi.md)
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/waiting-room)
+
+一個可以直接部署的 Worker，把 [Hibira](https://hibira.io) 等候室放在你的網站前面，跑在你自己的 Cloudflare 帳號。網站和程式碼都不用動：Worker 只掛在你選的路由上，沒有通行證（pass）的訪客會被帶到託管的排隊頁，其他人直接進到你的原站。
+
+## 運作方式
+
+- 訪客打開受保護的頁面，例如 `/drop`。沒有 pass 的話，Worker 會把他帶到託管的等候頁，拿到號碼、看著隊伍前進。
+- 輪到他時，他會帶著簽名過的 pass 回來。Worker 用你的 app secret 檢查簽章（HMAC-SHA256，在 Worker 裡完成，不用連回 Hibira），把 pass 存進 HttpOnly cookie，然後放行。
+- 排隊、放行速度，以及暫停、放人、關閉的按鈕都在 Hibira 後台。開賣當天完全不用重新部署 Worker。
+- 不在保護路徑上的請求直接到原站。沒有 pass 的 `POST` 會得到 `403`。
+
+## 部署
+
+1. 在 [Hibira 後台](https://hibira.io/console)打開你的 app，建立一個等候室（例如 `presale`），並把你的網站加進它的返回網址。
+2. 按上方的 **Deploy to Cloudflare**。Cloudflare 會把這個資料夾複製到你 GitHub 或 GitLab 帳號裡的新 repo，並請你填入：
+
+   | 設定 | 要填什麼 |
+   | --- | --- |
+   | `HIBIRA_KEY` | 你的 app key，在 app 頁面 |
+   | `HIBIRA_SECRET` | 你的 app secret，在同一頁（存成 secret） |
+   | `HIBIRA_ROOM` | 房間名稱，預設 `presale` |
+   | `PROTECT_PATHS` | 需要 pass 的路徑，用逗號分隔，`*` 代表任意字元。預設 `/drop,/drop/*` |
+   | `SKIP_PATHS` | 不用 pass 也能載入的路徑，例如樣式和圖片 |
+   | `ORIGIN` | 用路由（第 3 步）時留空。想先用 `workers.dev` 網址試用時再填 |
+   | `HIBIRA_LANG` | 等候頁的語言，例如 `ja`。留空則跟著瀏覽器 |
+   | `FAIL_OPEN` | 設成 `true` 時，等候頁連不上就直接放訪客進來 |
+
+3. 把 Worker 放到網站前面：在 Worker 的 **Settings → Domains & Routes** 加上路由，例如在你的 zone 上加 `shop.example.com/drop*`。只有這個路由上的請求會執行 Worker，網站其他部分不會多花錢。
+
+用無痕視窗打開受保護的頁面，就會看到等候頁。在後台暫停、放人或關閉房間，看看畫面怎麼變。
+
+### 不用按鈕部署
+
+```sh
+git clone --depth 1 https://github.com/hibira-io/cloudflare.git
+cd cloudflare/waiting-room
+npm install
+npx wrangler secret put HIBIRA_SECRET
+# set HIBIRA_KEY and the other vars in wrangler.jsonc, add your route, then:
+npx wrangler deploy
+```
+
+本機測試時，把 `HIBIRA_SECRET=...` 放進 `.dev.vars`，再執行 `npx wrangler dev --var ORIGIN:https://shop.example.com`。
+
+## 小提醒
+
+- **更換 secret。** 更換 app secret 期間，把舊的設成 `HIBIRA_PREVIOUS_SECRET`（`npx wrangler secret put HIBIRA_PREVIOUS_SECRET`），更換前簽發的 pass 才能繼續使用。換完再刪掉。
+- **一個號碼一張訂單。** pass 裡有票號（ticket ID）。原站會收到 `hibira_wr_<room>` cookie，可以用 [`verifyPass()`](https://github.com/hibira-io/waiting-room#readme) 或 `POST /apps/APP_ID/waiting_rooms/ROOM/verify` 檢查，再拒絕同一個票號的第二張訂單。
+- **原站要藏在 Cloudflare 後面。** 檢查是在邊緣做的，能直接連到原站的訪客就能繞過。主機名稱要開代理（橘色雲朵），可以的話原站只接受 Cloudflare 的 IP。
+- **費用。** Workers 免費方案每天有 10 萬次請求，而且只計算受保護路由上的請求。排隊的訪客照常計入你的 Hibira 等候室方案，不管門口放在哪裡。
