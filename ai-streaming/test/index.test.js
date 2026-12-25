@@ -106,6 +106,11 @@ test('a run streams to the chat channel and the answer is kept', async () => {
   assert.equal(messages.length, 2);
   assert.equal(messages[1].role, 'assistant');
   assert.equal(messages[1].parts.find((p) => p.type === 'text').text, 'Hello from the edge');
+  // The saved answer has the id the stream announced, so a reloaded page
+  // can match a replayed run to it.
+  const start = events.flatMap((e) => e.k ?? []).find((c) => c.type === 'start');
+  assert.match(messages[1].id, /^msg-/);
+  assert.equal(start.messageId, messages[1].id);
 });
 
 test("another user's chat is refused", async () => {
