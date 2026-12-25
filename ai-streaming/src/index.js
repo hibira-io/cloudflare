@@ -12,7 +12,7 @@
 // join chats whose id starts with their own user ID.
 import { createHash, createHmac } from 'node:crypto';
 import { DurableObject } from 'cloudflare:workers';
-import { convertToModelMessages, streamText } from 'ai';
+import { convertToModelMessages, createIdGenerator, streamText } from 'ai';
 import { publishUIMessageStream } from '@hibira-io/ai-sdk/server';
 import { statusPage } from './page.js';
 import { channelSafe, cors, escape, hmac, identify, isOn, json, list, originAllowed, readForm, text } from './auth.js';
@@ -112,8 +112,11 @@ export class ChatRoom extends DurableObject {
       messages: await convertToModelMessages(messages),
       maxOutputTokens: config.maxTokens,
     });
+    // The answer's id is saved with it and sent in the stream, so a page
+    // reloaded just as the answer finishes shows it once, not twice.
     const stream = result.toUIMessageStream({
       originalMessages: messages,
+      generateMessageId: createIdGenerator({ prefix: 'msg', size: 16 }),
       onFinish: async ({ messages: finished }) => {
         await this.ctx.storage.put('messages', finished.slice(-config.maxMessages));
       },
