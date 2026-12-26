@@ -10,13 +10,13 @@
     "test": "node --import ./test/register.js --test test/*.test.js"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.113",
-    "@ai-sdk/openai": "^4.0.128",
+    "@ai-sdk/anthropic": "^4.0.127",
+    "@ai-sdk/openai": "^4.0.143",
     "@hibira-io/ai-sdk": "^0.1.0",
-    "ai": "^7.0.188",
+    "ai": "^7.1.18",
     "workers-ai-provider": "^4.0.1"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.177.0"
   }
 }
