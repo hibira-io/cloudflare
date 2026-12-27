@@ -25,15 +25,17 @@ your origin.
 
 ## Deploy
 
-1. In the [Hibira portal](https://hibira.io/console), open your app and create
-   a waiting room (for example `presale`). Add your site to its return URLs.
+1. Create a [waiting room](https://hibira.io/portal/waiting-rooms) in the Hibira
+   portal (for example `presale`) and add your site to its return URLs. Your
+   first room gives you the key and the secret: copy the secret then, it is
+   shown once.
 2. Press **Deploy to Cloudflare** above. Cloudflare copies this folder into a
    new repository in your GitHub or GitLab account and asks for:
 
    | Setting | What to enter |
    | --- | --- |
-   | `HIBIRA_KEY` | Your app key, from the app page |
-   | `HIBIRA_SECRET` | Your app secret, from the same page (stored as a secret) |
+   | `HIBIRA_KEY` | Your site key, on [Connect your site](https://hibira.io/portal/waiting-rooms/site) |
+   | `HIBIRA_SECRET` | The server secret you got with your first room (stored as a secret) |
    | `HIBIRA_ROOM` | The room's name, `presale` by default |
    | `PROTECT_PATHS` | Paths that need a pass, comma-separated, `*` matches anything. Default `/drop,/drop/*` |
    | `SKIP_PATHS` | Paths that load without a pass, such as styles and images |

@@ -117,7 +117,7 @@ footer{margin-top:24px;font-size:.85rem;color:var(--muted)}footer a{color:inheri
 </style></head><body><main>
 <header>${MARK}<b>Hibira</b><span>${esc(name)}</span></header>
 <section class="card"><h1><i class="dot${ready ? '' : ' no'}"></i>${esc(ready ? t.ready : t.notReady)}</h1><p>${esc(ready ? t.leadReady : t.leadNotReady)}</p>
-<div class="actions"><a class="btn primary" href="${guide}">${esc(t.guide)}</a><a class="btn" href="https://hibira.io/console">${esc(t.console)}</a></div></section>
+<div class="actions"><a class="btn primary" href="${guide}">${esc(t.guide)}</a><a class="btn" href="https://hibira.io/portal/waiting-rooms">${esc(t.console)}</a></div></section>
 ${urls ? `<section class="card"><h2>${esc(t.endpoints)}</h2><ul>${urls}</ul></section>` : ''}
 <section class="card"><h2>${esc(t.settings)}</h2><table>${rows}</table></section>
 <footer><a href="https://hibira.io">${esc(t.by)}</a></footer>

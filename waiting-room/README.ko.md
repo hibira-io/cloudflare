@@ -15,13 +15,13 @@
 
 ## 배포
 
-1. [Hibira 포털](https://hibira.io/console)에서 앱을 열고 대기실(예: `presale`)을 만듭니다. 사이트를 반환 URL에 추가하세요.
+1. Hibira 포털에서 [대기실](https://hibira.io/portal/waiting-rooms)(예: `presale`)을 만들고 사이트를 반환 URL에 추가하세요. 첫 대기실을 만들면 키와 시크릿이 나옵니다. 시크릿은 한 번만 표시되니 그때 복사하세요.
 2. 위의 **Deploy to Cloudflare**를 누릅니다. Cloudflare가 이 폴더를 GitHub 또는 GitLab 계정의 새 저장소로 복사하고 다음을 묻습니다.
 
    | 설정 | 입력할 내용 |
    | --- | --- |
-   | `HIBIRA_KEY` | 앱 키(앱 페이지) |
-   | `HIBIRA_SECRET` | 앱 시크릿(같은 페이지, 시크릿으로 저장) |
+   | `HIBIRA_KEY` | 사이트 키([사이트 연결](https://hibira.io/portal/waiting-rooms/site) 페이지) |
+   | `HIBIRA_SECRET` | 첫 대기실을 만들 때 받은 시크릿(시크릿으로 저장) |
    | `HIBIRA_ROOM` | 방 이름. 기본값 `presale` |
    | `PROTECT_PATHS` | 패스가 필요한 경로, 쉼표로 구분, `*`는 무엇이든 일치. 기본값 `/drop,/drop/*` |
    | `SKIP_PATHS` | 패스 없이 불러올 수 있는 경로(스타일, 이미지 등) |

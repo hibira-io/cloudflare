@@ -15,13 +15,13 @@
 
 ## 部署
 
-1. 在 [Hibira 後台](https://hibira.io/console)打開你的 app，建立一個等候室（例如 `presale`），並把你的網站加進它的返回網址。
+1. 在 Hibira 後台建立一個[等候室](https://hibira.io/portal/waiting-rooms)（例如 `presale`），並把你的網站加進它的返回網址。建立第一個等候室時會拿到 key 和 secret，secret 只顯示一次，請當下複製。
 2. 按上方的 **Deploy to Cloudflare**。Cloudflare 會把這個資料夾複製到你 GitHub 或 GitLab 帳號裡的新 repo，並請你填入：
 
    | 設定 | 要填什麼 |
    | --- | --- |
-   | `HIBIRA_KEY` | 你的 app key，在 app 頁面 |
-   | `HIBIRA_SECRET` | 你的 app secret，在同一頁（存成 secret） |
+   | `HIBIRA_KEY` | 你網站的 key，在[串接網站](https://hibira.io/portal/waiting-rooms/site)頁面 |
+   | `HIBIRA_SECRET` | 建立第一個等候室時拿到的 secret（存成 secret） |
    | `HIBIRA_ROOM` | 房間名稱，預設 `presale` |
    | `PROTECT_PATHS` | 需要 pass 的路徑，用逗號分隔，`*` 代表任意字元。預設 `/drop,/drop/*` |
    | `SKIP_PATHS` | 不用 pass 也能載入的路徑，例如樣式和圖片 |

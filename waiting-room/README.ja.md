@@ -15,13 +15,13 @@
 
 ## デプロイ
 
-1. [Hibira ポータル](https://hibira.io/console)でアプリを開き、待合室（例：`presale`）を作成します。サイトを戻り先 URL に追加してください。
+1. Hibira ポータルで[待合室](https://hibira.io/portal/waiting-rooms)（例：`presale`）を作成し、サイトを戻り先 URL に追加します。最初の待合室を作るとキーとシークレットが発行されます。シークレットは一度しか表示されないため、その場でコピーしてください。
 2. 上の **Deploy to Cloudflare** を押します。Cloudflare がこのフォルダを GitHub または GitLab アカウントの新しいリポジトリにコピーし、次の入力を求めます。
 
    | 設定 | 入力する内容 |
    | --- | --- |
-   | `HIBIRA_KEY` | アプリのキー（アプリのページ） |
-   | `HIBIRA_SECRET` | アプリのシークレット（同じページ、シークレットとして保存） |
+   | `HIBIRA_KEY` | サイトのキー（[サイトに接続](https://hibira.io/portal/waiting-rooms/site)のページ） |
+   | `HIBIRA_SECRET` | 最初の待合室の作成時に表示されたシークレット（シークレットとして保存） |
    | `HIBIRA_ROOM` | ルーム名。既定は `presale` |
    | `PROTECT_PATHS` | パスが必要なパス。カンマ区切り、`*` は任意に一致。既定は `/drop,/drop/*` |
    | `SKIP_PATHS` | パスなしで読み込めるパス（スタイルや画像など） |

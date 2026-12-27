@@ -18,13 +18,13 @@
   "cloudflare": {
     "bindings": {
       "HIBIRA_KEY": {
-        "description": "Your app key, from your app page at [hibira.io](https://hibira.io/console)."
+        "description": "Your site key, on the [Connect your site](https://hibira.io/portal/waiting-rooms/site) page at hibira.io."
       },
       "HIBIRA_SECRET": {
-        "description": "Your app secret, from the same page. It checks the passes; it never leaves this Worker."
+        "description": "The server secret you got with your first waiting room. It checks the passes; it never leaves this Worker."
       },
       "HIBIRA_ROOM": {
-        "description": "The waiting room's name, for example `presale`. Create it in the portal, with your site in its return URLs."
+        "description": "The waiting room's name, for example `presale`. Create it at [hibira.io](https://hibira.io/portal/waiting-rooms), with your site in its return URLs."
       },
       "PROTECT_PATHS": {
         "description": "Paths that need a pass, comma-separated. `*` matches anything, for example `/drop,/drop/*,/checkout*`."
