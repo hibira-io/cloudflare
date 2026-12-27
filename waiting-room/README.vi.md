@@ -15,13 +15,13 @@ Một Worker sẵn sàng triển khai, đặt phòng chờ [Hibira](https://hibi
 
 ## Triển khai
 
-1. Trong [cổng Hibira](https://hibira.io/console), mở ứng dụng và tạo phòng chờ (ví dụ `presale`). Thêm trang web của bạn vào danh sách URL trả về.
+1. Tạo một [phòng chờ](https://hibira.io/portal/waiting-rooms) trong cổng Hibira (ví dụ `presale`) và thêm trang web của bạn vào danh sách URL trả về. Phòng đầu tiên sẽ cho bạn khóa và secret. Secret chỉ hiện một lần, hãy sao chép ngay.
 2. Nhấn **Deploy to Cloudflare** ở trên. Cloudflare sao chép thư mục này vào một kho mã mới trong tài khoản GitHub hoặc GitLab của bạn và hỏi:
 
    | Cài đặt | Nội dung cần điền |
    | --- | --- |
-   | `HIBIRA_KEY` | Khóa ứng dụng, trên trang ứng dụng |
-   | `HIBIRA_SECRET` | Secret của ứng dụng, trên cùng trang (lưu dưới dạng secret) |
+   | `HIBIRA_KEY` | Khóa của trang web, ở trang [Kết nối trang web](https://hibira.io/portal/waiting-rooms/site) |
+   | `HIBIRA_SECRET` | Secret bạn nhận khi tạo phòng đầu tiên (lưu dưới dạng secret) |
    | `HIBIRA_ROOM` | Tên phòng, mặc định `presale` |
    | `PROTECT_PATHS` | Các đường dẫn cần pass, phân tách bằng dấu phẩy, `*` khớp mọi thứ. Mặc định `/drop,/drop/*` |
    | `SKIP_PATHS` | Các đường dẫn tải được không cần pass, như style và hình ảnh |
