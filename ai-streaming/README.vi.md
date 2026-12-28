@@ -14,6 +14,8 @@ Không cần Redis, kho lưu stream hay máy chủ riêng. Mặc định mô hì
 
 ## Cách hoạt động
 
+![Sơ đồ kiến trúc: Durable Object gọi mô hình AI và truyền câu trả lời đến mọi tab qua kênh Hibira](docs/architecture.vi.svg)
+
 - Trang gửi cuộc hội thoại kèm token đăng nhập của người dùng đến `/api/chat`. Worker kiểm tra token (giống [`channel-auth`](../channel-auth/README.vi.md)) và kiểm tra cuộc chat là của họ: ID chat bắt đầu bằng ID người dùng, ví dụ `user_42-5f1c…`.
 - Durable Object của cuộc chat gọi mô hình và gửi câu trả lời đến `private-ai-chat-<ID chat>` trong lúc viết. Yêu cầu trả về ngay.
 - Worker cũng là endpoint xác thực cho các kênh này, nên chỉ chủ cuộc chat nghe được.

@@ -14,6 +14,8 @@ Redis도, 스트림 저장소도, 직접 운영하는 서버도 필요 없습니
 
 ## 작동 방식
 
+![구성도: Durable Object가 AI 모델을 호출하고 Hibira 채널로 모든 탭에 답변을 스트리밍합니다](docs/architecture.ko.svg)
+
 - 페이지가 대화와 사용자의 로그인 토큰을 `/api/chat`으로 보냅니다. Worker는 토큰을 확인하고([`channel-auth`](../channel-auth/README.ko.md)와 같은 확인) 채팅이 그 사용자의 것인지 확인합니다. 채팅 ID는 사용자 ID로 시작합니다. 예: `user_42-5f1c…`.
 - 채팅의 Durable Object가 모델을 호출하고, 답변을 쓰는 대로 `private-ai-chat-<채팅 ID>`에 보냅니다. 요청은 바로 반환됩니다.
 - Worker는 이 채널들의 인증 엔드포인트이기도 해서, 채팅 주인만 들을 수 있습니다.

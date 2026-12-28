@@ -22,6 +22,8 @@ OpenAI-compatible API work too.
 
 ## How it works
 
+![Architecture: a Durable Object calls the AI model and streams the answer to every tab over a Hibira channel](docs/architecture.svg)
+
 - The page posts the conversation to `/api/chat` with the user's login token.
   The Worker checks the token (the same check as
   [`channel-auth`](../channel-auth)) and that the chat is theirs: a chat ID

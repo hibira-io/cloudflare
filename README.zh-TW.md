@@ -15,3 +15,5 @@
 ## 開發
 
 每個範本都是獨立的 Worker。在資料夾裡執行 `npm install` 和 `npm test` 就能跑測試（需要 Node 20 以上）。
+
+`node diagrams/build.mjs` 會依 [`diagrams`](diagrams) 裡的設定，重畫每個範本的架構圖（`<template>/docs`）。

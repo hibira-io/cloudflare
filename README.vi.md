@@ -15,3 +15,5 @@ Mỗi thư mục có README riêng giải thích cài đặt và cách triển k
 ## Phát triển
 
 Mỗi mẫu là một Worker độc lập. Trong thư mục, chạy `npm install` và `npm test` để chạy kiểm thử (Node 20 trở lên).
+
+Chạy `node diagrams/build.mjs` để vẽ lại sơ đồ kiến trúc của mọi mẫu (`<template>/docs`) từ mô tả trong [`diagrams`](diagrams).

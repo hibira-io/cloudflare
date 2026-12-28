@@ -8,6 +8,8 @@
 
 ## 運作方式
 
+![架構圖：Worker 擋在網站前面，把沒有 pass 的訪客帶到 Hibira 等候頁](docs/architecture.zh-TW.svg)
+
 - 訪客打開受保護的頁面，例如 `/drop`。沒有 pass 的話，Worker 會把他帶到託管的等候頁，拿到號碼、看著隊伍前進。
 - 輪到他時，他會帶著簽名過的 pass 回來。Worker 用你的 app secret 檢查簽章（HMAC-SHA256，在 Worker 裡完成，不用連回 Hibira），把 pass 存進 HttpOnly cookie，然後放行。
 - 排隊、放行速度，以及暫停、放人、關閉的按鈕都在 Hibira 後台。開賣當天完全不用重新部署 Worker。

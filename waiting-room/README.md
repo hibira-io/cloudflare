@@ -12,6 +12,8 @@ your origin.
 
 ## How it works
 
+![Architecture: the Worker sits in front of your site and sends visitors without a pass to the Hibira waiting page](docs/architecture.svg)
+
 - A visitor opens a protected page, for example `/drop`. With no pass, the
   Worker sends them to the hosted waiting page, where they get a queue number
   and watch the line move.

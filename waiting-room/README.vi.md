@@ -8,6 +8,8 @@ Một Worker sẵn sàng triển khai, đặt phòng chờ [Hibira](https://hibi
 
 ## Cách hoạt động
 
+![Sơ đồ kiến trúc: Worker đứng trước trang web và đưa khách chưa có pass đến trang chờ của Hibira](docs/architecture.vi.svg)
+
 - Khách mở một trang được bảo vệ, ví dụ `/drop`. Không có pass, Worker đưa họ đến trang chờ được lưu trữ sẵn, nơi họ nhận số thứ tự và xem hàng đợi di chuyển.
 - Khi đến lượt, họ quay lại với pass đã ký. Worker kiểm tra chữ ký bằng secret của ứng dụng (HMAC-SHA256, ngay trong Worker, không gọi Hibira), lưu pass vào cookie HttpOnly và cho vào.
 - Hàng đợi, tốc độ cho vào và các nút tạm dừng, cho vào, đóng nằm trong cổng Hibira. Ngày mở bán không cần triển khai lại Worker.

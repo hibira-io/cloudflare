@@ -8,6 +8,8 @@
 
 ## 運作方式
 
+![架構圖：Worker 檢查登入 token 並幫訂閱簽名，瀏覽器直接連到 Hibira](docs/architecture.zh-TW.svg)
+
 - 網站的登入方式不用改。瀏覽器發驗證請求時，會一起送出使用者的 token（登入服務發的 JWT）。
 - Worker 用登入服務的公開金鑰檢查 token，再用你的規則檢查頻道，例如「使用者可以加入 `private-user-<自己的 ID>` 和任何 `presence-` 頻道」。
 - 檢查通過後，用 app secret 簽名，回傳 pusher-js、Laravel Echo 和其他 Pusher 用戶端需要的格式。secret 不會離開 Cloudflare，也不會儲存任何資料。

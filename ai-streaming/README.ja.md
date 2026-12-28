@@ -14,6 +14,8 @@ Redis もストリーム用ストレージも自前のサーバーも不要で�
 
 ## 仕組み
 
+![構成図：Durable Object が AI モデルを呼び出し、Hibira チャンネルで回答をすべてのタブに届けます](docs/architecture.ja.svg)
+
 - ページは会話とユーザーのログイントークンを `/api/chat` に送ります。Worker はトークンを確認し（[`channel-auth`](../channel-auth/README.ja.md) と同じ確認）、チャットがそのユーザーのものかも確かめます。チャット ID はユーザー ID で始まります（例：`user_42-5f1c…`）。
 - チャットの Durable Object がモデルを呼び出し、回答を書きながら `private-ai-chat-<チャット ID>` に送ります。リクエストはすぐに返ります。
 - Worker はこれらのチャンネルの認証エンドポイントも兼ねるので、聞けるのはチャットの持ち主だけです。

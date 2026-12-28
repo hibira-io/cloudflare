@@ -45,3 +45,16 @@ jobs:
             done
           done
           exit $missing
+      - name: Every template has its architecture diagram in 7 languages
+        run: |
+          node diagrams/build.mjs
+          missing=0
+          for dir in */src; do
+            dir=$(dirname "$dir")
+            for ext in "" .zh-TW .zh-CN .ja .ko .th .vi; do
+              svg="docs/architecture$ext.svg"
+              git ls-files --error-unmatch "$dir/$svg" >/dev/null 2>&1 || { echo "missing $dir/$svg"; missing=1; }
+              grep -qF "($svg)" "$dir/README$ext.md" || { echo "$dir/README$ext.md does not show $svg"; missing=1; }
+            done
+          done
+          exit $missing

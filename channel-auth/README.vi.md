@@ -8,6 +8,8 @@ Kênh riêng tư và kênh presence của [Hibira](https://hibira.io) cần mộ
 
 ## Cách hoạt động
 
+![Sơ đồ kiến trúc: Worker kiểm tra token đăng nhập và ký lượt đăng ký kênh, trình duyệt kết nối thẳng đến Hibira](docs/architecture.vi.svg)
+
 - Trang web giữ nguyên cách đăng nhập. Trình duyệt gửi token của người dùng (JWT do dịch vụ đăng nhập cấp) kèm yêu cầu xác thực.
 - Worker kiểm tra token bằng khóa công khai của dịch vụ đăng nhập, rồi kiểm tra kênh theo quy tắc của bạn, ví dụ "người dùng được vào `private-user-<ID của mình>` và mọi kênh `presence-`".
 - Nếu hợp lệ, Worker ký bằng secret của ứng dụng và trả về đúng định dạng mà pusher-js, Laravel Echo và các client Pusher khác cần. Secret không rời khỏi Cloudflare và không có dữ liệu nào được lưu.
