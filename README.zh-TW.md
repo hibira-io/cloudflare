@@ -9,6 +9,8 @@
 | [`channel-auth`](channel-auth/README.zh-TW.md) | 私人頻道、presence 頻道和使用者登入的驗證端點，直接用你現有登入服務（Clerk、Auth0、Supabase、Firebase）發的 JWT。適合沒有後端的網站和 App，也能讓登入的使用者發送訊息。 | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/channel-auth) |
 | [`waiting-room`](waiting-room/README.zh-TW.md) | 放在任何經過 Cloudflare 的網站前面的虛擬等候室，不用改程式。使用 [`@hibira-io/waiting-room`](https://github.com/hibira-io/waiting-room)。 | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/waiting-room) |
 | [`ai-streaming`](ai-streaming/README.zh-TW.md) | 用 Workers AI、Anthropic 或任何 OpenAI 相容模型回答 AI 聊天，透過頻道串流：分頁關掉也會寫完、每個分頁都看得到、重新整理能接續。搭配 [`useChat()`](https://ai-sdk.dev) 和 [`@hibira-io/ai-sdk`](https://github.com/hibira-io/ai-sdk)。 | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/ai-streaming) |
+| [`chat`](chat/README.zh-TW.md) | 聊天室，可以是獨立頁面，也可以是網站上的一顆按鈕。訪客能聊，會員也能用你原本的登入發言。訊息由 Hibira 的 [Chat API](https://hibira.io/chat-api) 保存，可以傳圖片和檔案。 | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/chat) |
+| [`chat-d1`](chat-d1/README.zh-TW.md) | 同一個聊天室，但訊息存在你自己的 D1 資料庫，保留幾天由你決定，即時送達由 Hibira 負責。 | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hibira-io/cloudflare/tree/main/chat-d1) |
 
 每個資料夾都有自己的 README，說明各項設定，也有不用按鈕的部署方式。
 

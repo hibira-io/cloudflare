@@ -1,0 +1,63 @@
+{
+  "name": "hibira-chat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A ready chat page and website chat widget on the Hibira Chat API, as a Cloudflare Worker",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js",
+    "vendor": "cp node_modules/pusher-js/dist/web/pusher.min.js node_modules/pusher-js/dist/web/pusher.min.js.LICENSE.txt public/vendor/"
+  },
+  "devDependencies": {
+    "pusher-js": "8.6.0",
+    "wrangler": "^4.0.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "HIBIRA_APP_ID": {
+        "description": "Your app ID, from your app page at [hibira.io](https://hibira.io/console)."
+      },
+      "HIBIRA_KEY": {
+        "description": "Your app key, from the same page."
+      },
+      "HIBIRA_SECRET": {
+        "description": "Your app secret, from the same page. It signs the calls to Hibira and never leaves this Worker."
+      },
+      "CHAT_TITLE": {
+        "description": "The name at the top of the chat, for example `Acme community`."
+      },
+      "ACCENT_COLOR": {
+        "description": "Your brand color as `#rrggbb`, for buttons and your visitors' own messages."
+      },
+      "ROOMS": {
+        "description": "The rooms, comma-separated, as `id=Name`: `general=Lobby,help=Questions`. `{claim}` takes a claim from the login token: `team-{org_id}=Team`."
+      },
+      "ALLOW_GUESTS": {
+        "description": "`true`: anyone may chat after entering a name. `read`: guests only read. `false`: people with a login token only."
+      },
+      "JWKS_URL": {
+        "description": "Optional: your login provider's public keys, for example `https://YOUR-APP.clerk.accounts.dev/.well-known/jwks.json`, so people chat as themselves. See the README for Auth0, Supabase and Firebase."
+      },
+      "JWT_ISSUER": {
+        "description": "Optional: the `iss` your tokens must carry. Recommended with `JWKS_URL`."
+      },
+      "JWT_AUDIENCE": {
+        "description": "Optional: the `aud` your tokens must carry (Auth0 API identifier, Firebase project ID, `authenticated` for Supabase)."
+      },
+      "MODERATORS": {
+        "description": "Optional: who may delete any message and block people. User IDs from the login token, or `claim:value` such as `role:moderator`, comma-separated."
+      },
+      "PAGE_ROOMS": {
+        "description": "Optional: rooms a page may open by its own name with `data-room`, for example `product-*` for one room per product."
+      },
+      "ALLOWED_ORIGINS": {
+        "description": "Sites that may show the chat, comma-separated, for example `https://www.example.com`. `*` allows any."
+      },
+      "ALLOW_FILES": {
+        "description": "`true` lets signed-in people send pictures and files, up to 25 MB each. Guests never can."
+      }
+    }
+  }
+}

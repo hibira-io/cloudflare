@@ -1,0 +1,58 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hibira-chat-d1",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // The page's script and styles, served without using a Worker request.
+  "assets": { "directory": "./public" },
+  // Your database. Deploying creates it and its tables (migrations/).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "hibira-chat", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  // Publishes events that didn't get through, and deletes old messages.
+  "triggers": { "crons": ["* * * * *"] },
+  "ratelimits": [
+    // At most 30 messages, reactions and edits a minute per person.
+    { "name": "MESSAGES", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } },
+    // At most 1,000 requests a minute per IP address (an office shares one).
+    { "name": "VISITORS", "namespace_id": "1006", "simple": { "limit": 1000, "period": 60 } }
+  ],
+  "vars": {
+    // Your Hibira app ID and key (the app page at hibira.io). The secret is the
+    // HIBIRA_SECRET secret: npx wrangler secret put HIBIRA_SECRET
+    "HIBIRA_APP_ID": "",
+    "HIBIRA_KEY": "",
+    "CHAT_TITLE": "Chat",
+    "ACCENT_COLOR": "#3e63dd",
+    // id=Name, comma-separated. {claim} takes a claim from the login token; a
+    // claim that holds a list gives one room per entry.
+    "ROOMS": "general=General",
+    // true: anyone may chat after entering a name; read: guests only read;
+    // false: people with a login token only.
+    "ALLOW_GUESTS": "true",
+    // Optional: your login provider's public keys (Clerk, Auth0, Supabase,
+    // Firebase...). For a shared HS256 secret, set the JWT_SECRET secret.
+    "JWKS_URL": "",
+    "JWT_ISSUER": "",
+    "JWT_AUDIENCE": "",
+    // Who may delete any message and block people: user IDs, or claim:value.
+    "MODERATORS": "",
+    // Rooms a page may open by name with data-room, for example product-*.
+    "PAGE_ROOMS": "",
+    // Sites that may show the chat, comma-separated; * allows any.
+    "ALLOWED_ORIGINS": "*",
+    // How many days messages are kept; empty keeps them for good. Rooms can
+    // differ: "90,help=365,product-*=30".
+    "RETENTION_DAYS": "",
+    // At most this many old messages are deleted an hour. Raise it on Workers
+    // Paid when more than 12,000 messages a day come in.
+    "PURGE_PER_HOUR": "500",
+    // true puts the text in the live event, so open pages needn't ask this
+    // Worker for it. false: text only passes between this Worker and people.
+    "LIVE_TEXT": "false",
+    // true turns on the routes for one-to-one and group conversations.
+    "PRIVATE_CHATS": "false"
+  }
+}

@@ -13,7 +13,7 @@ jobs:
     strategy:
       matrix:
         node: ["20", "22", "24"]
-        template: [channel-auth, waiting-room, ai-streaming]
+        template: [channel-auth, waiting-room, ai-streaming, chat, chat-d1]
     defaults:
       run:
         working-directory: ${{ matrix.template }}
@@ -29,12 +29,47 @@ jobs:
         if: matrix.node == '22'
         run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/out
 
+  # Hibira's black-box test suite for chat backends, against chat-d1 with a
+  # local D1. No Hibira app is needed: events wait in the outbox.
+  chat-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hibira-io/chat-ui
+          ref: dffd8c675f1123f2faf67aadf7eef4b8650e688e
+          path: chat-ui
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Start the Worker
+        working-directory: chat-d1
+        run: |
+          npm ci
+          printf '%s\n' HIBIRA_APP_ID=ci HIBIRA_KEY=ci HIBIRA_SECRET=ci HIBIRA_HOST=http://127.0.0.1:9 JWT_SECRET=ci-login PRIVATE_CHATS=true > .dev.vars
+          npx wrangler d1 migrations apply DB --local
+          npx wrangler dev --port 8787 > /tmp/wrangler.log 2>&1 &
+          curl --silent --retry 30 --retry-delay 1 --retry-connrefused --output /dev/null http://127.0.0.1:8787/setup
+      - name: Conformance suite
+        run: |
+          token() { node -e 'const c=require("crypto"),b=(o)=>Buffer.from(JSON.stringify(o)).toString("base64url"),d=b({alg:"HS256",typ:"JWT"})+"."+b({sub:process.argv[1],name:process.argv[1],exp:Date.now()/1000+900|0});console.log(d+"."+c.createHmac("sha256","ci-login").update(d).digest("base64url"))' "$1"; }
+          export CHAT_BASE_URL=http://127.0.0.1:8787/api/chat CHAT_AUTH_URL=http://127.0.0.1:8787/pusher/auth
+          CHAT_TOKEN_A=$(token ann) CHAT_TOKEN_B=$(token bob) CHAT_TOKEN_C=$(token cat) node --test chat-ui/spec/conformance/conformance.test.mjs
+      - if: failure()
+        run: cat /tmp/wrangler.log
+
   readmes:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Shared modules are the same in every template
         run: for m in auth page; do for f in */src/$m.js; do cmp channel-auth/src/$m.js "$f"; done; done
+      - name: The two chat templates share everything but the store
+        run: |
+          diff -r chat/public chat-d1/public
+          for f in app auth hibira html page rooms visitor; do cmp chat/src/$f.js chat-d1/src/$f.js; done
+          cmp chat/test/shared.test.js chat-d1/test/shared.test.js
       - name: Every README in 7 languages
         run: |
           missing=0
