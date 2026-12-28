@@ -26,7 +26,13 @@ A finished chat room in your own Cloudflare account: open it as a page, or put i
 
 ## How it works
 
-![Architecture: the Worker checks who is writing, Hibira stores the message and delivers it live to everyone in the room](docs/architecture.svg)
+**Architecture**
+
+![Architecture: a Worker with your settings, and Hibira with the Chat API, the stored messages and the room channel](docs/architecture.svg)
+
+**Request flow**
+
+![Request flow: the Worker checks who is writing, Hibira stores the message and delivers it live to everyone in the room](docs/request-flow.svg)
 
 - The Worker decides who a visitor is and which rooms they may open. Your app secret never leaves it.
 - A guest gets a pass signed by the Worker. They pick a name, not an ID, so nobody can write as someone else.

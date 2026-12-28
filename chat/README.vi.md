@@ -26,7 +26,13 @@ Một phòng chat hoàn chỉnh trong tài khoản Cloudflare của bạn: mở 
 
 ## Cách hoạt động
 
-![Sơ đồ kiến trúc: Worker kiểm tra người viết, Hibira lưu tin nhắn và chuyển trực tiếp đến mọi người trong phòng](docs/architecture.vi.svg)
+**Kiến trúc**
+
+![Sơ đồ kiến trúc: Worker giữ cài đặt của bạn, Hibira có Chat API, nơi lưu tin nhắn và kênh của phòng](docs/architecture.vi.svg)
+
+**Luồng yêu cầu**
+
+![Luồng yêu cầu: Worker kiểm tra người viết, Hibira lưu tin nhắn và chuyển trực tiếp đến mọi người trong phòng](docs/request-flow.vi.svg)
 
 - Worker quyết định khách là ai và được vào phòng nào. App secret không bao giờ rời khỏi Worker.
 - Khách nhận thẻ do Worker ký. Họ chọn tên chứ không chọn được ID, nên không thể mạo danh người khác.

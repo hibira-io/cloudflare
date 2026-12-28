@@ -25,7 +25,13 @@ Một phòng chat hoàn chỉnh trong tài khoản Cloudflare của bạn: mở 
 
 ## Cách hoạt động
 
-![Sơ đồ kiến trúc: Worker lưu mọi tin nhắn vào cơ sở dữ liệu D1 của bạn, Hibira báo cho các trang đang mở biết có tin mới](docs/architecture.vi.svg)
+**Kiến trúc**
+
+![Sơ đồ kiến trúc: Worker và cơ sở dữ liệu D1 của bạn lưu mọi tin nhắn, cùng kênh Hibira giúp trang cập nhật trực tiếp](docs/architecture.vi.svg)
+
+**Luồng yêu cầu**
+
+![Luồng yêu cầu: Worker lưu mọi tin nhắn vào cơ sở dữ liệu D1 của bạn, Hibira báo cho các trang đang mở biết có tin mới](docs/request-flow.vi.svg)
 
 - Worker quyết định khách là ai và được vào phòng nào. App secret không bao giờ rời khỏi Worker.
 - Tin nhắn và thông báo về nó được lưu trong cùng một giao dịch. Nếu tạm thời không kết nối được Hibira, thông báo sẽ được gửi lại sau, và trang nào lỡ thông báo cũng tự cập nhật.

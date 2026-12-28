@@ -1,12 +1,12 @@
 export default {
   title: {
-    en: 'Architecture: the Worker stores every message in your own D1 database, and Hibira tells open pages that something is new',
-    'zh-TW': '架構圖：Worker 把每則訊息存進你自己的 D1 資料庫，Hibira 負責通知開著的頁面有新內容',
-    'zh-CN': '架构图：Worker 把每条消息存进你自己的 D1 数据库，Hibira 负责通知打开的页面有新内容',
-    ja: '構成図：Worker がすべてのメッセージをあなたの D1 データベースに保存し、Hibira が開いているページに新着を知らせます',
-    ko: '구성도: Worker가 모든 메시지를 내 D1 데이터베이스에 저장하고, Hibira가 열려 있는 페이지에 새 소식을 알립니다',
-    th: 'แผนภาพสถาปัตยกรรม: Worker เก็บทุกข้อความในฐานข้อมูล D1 ของคุณเอง และ Hibira แจ้งหน้าที่เปิดอยู่ว่ามีของใหม่',
-    vi: 'Sơ đồ kiến trúc: Worker lưu mọi tin nhắn vào cơ sở dữ liệu D1 của bạn, Hibira báo cho các trang đang mở biết có tin mới',
+    en: 'Request flow: the Worker stores every message in your own D1 database, and Hibira tells open pages that something is new',
+    'zh-TW': '請求流程：Worker 把每則訊息存進你自己的 D1 資料庫，Hibira 負責通知開著的頁面有新內容',
+    'zh-CN': '请求流程：Worker 把每条消息存进你自己的 D1 数据库，Hibira 负责通知打开的页面有新内容',
+    ja: 'リクエストの流れ：Worker がすべてのメッセージをあなたの D1 データベースに保存し、Hibira が開いているページに新着を知らせます',
+    ko: '요청 흐름: Worker가 모든 메시지를 내 D1 데이터베이스에 저장하고, Hibira가 열려 있는 페이지에 새 소식을 알립니다',
+    th: 'ลำดับคำขอ: Worker เก็บทุกข้อความในฐานข้อมูล D1 ของคุณเอง และ Hibira แจ้งหน้าที่เปิดอยู่ว่ามีของใหม่',
+    vi: 'Luồng yêu cầu: Worker lưu mọi tin nhắn vào cơ sở dữ liệu D1 của bạn, Hibira báo cho các trang đang mở biết có tin mới',
   },
   height: 450,
   zones: [

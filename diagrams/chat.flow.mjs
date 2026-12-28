@@ -1,12 +1,12 @@
 export default {
   title: {
-    en: 'Architecture: the Worker checks who is writing, Hibira stores the message and delivers it live to everyone in the room',
-    'zh-TW': '架構圖：Worker 確認發言的人是誰，Hibira 保存訊息並即時送給聊天室裡的每個人',
-    'zh-CN': '架构图：Worker 确认发言的人是谁，Hibira 保存消息并实时送给聊天室里的每个人',
-    ja: '構成図：Worker が書き込む人を確認し、Hibira がメッセージを保存してルームの全員にすぐ届けます',
-    ko: '구성도: Worker가 글쓴이를 확인하고, Hibira가 메시지를 저장해 채팅방의 모든 사람에게 실시간으로 전달합니다',
-    th: 'แผนภาพสถาปัตยกรรม: Worker ตรวจว่าใครเป็นคนเขียน แล้ว Hibira เก็บข้อความและส่งให้ทุกคนในห้องแบบสด',
-    vi: 'Sơ đồ kiến trúc: Worker kiểm tra người viết, Hibira lưu tin nhắn và chuyển trực tiếp đến mọi người trong phòng',
+    en: 'Request flow: the Worker checks who is writing, Hibira stores the message and delivers it live to everyone in the room',
+    'zh-TW': '請求流程：Worker 確認發言的人是誰，Hibira 保存訊息並即時送給聊天室裡的每個人',
+    'zh-CN': '请求流程：Worker 确认发言的人是谁，Hibira 保存消息并实时送给聊天室里的每个人',
+    ja: 'リクエストの流れ：Worker が書き込む人を確認し、Hibira がメッセージを保存してルームの全員にすぐ届けます',
+    ko: '요청 흐름: Worker가 글쓴이를 확인하고, Hibira가 메시지를 저장해 채팅방의 모든 사람에게 실시간으로 전달합니다',
+    th: 'ลำดับคำขอ: Worker ตรวจว่าใครเป็นคนเขียน แล้ว Hibira เก็บข้อความและส่งให้ทุกคนในห้องแบบสด',
+    vi: 'Luồng yêu cầu: Worker kiểm tra người viết, Hibira lưu tin nhắn và chuyển trực tiếp đến mọi người trong phòng',
   },
   height: 450,
   zones: [

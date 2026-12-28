@@ -25,7 +25,13 @@ A finished chat room in your own Cloudflare account: open it as a page, or put i
 
 ## How it works
 
-![Architecture: the Worker stores every message in your own D1 database, and Hibira tells open pages that something is new](docs/architecture.svg)
+**Architecture**
+
+![Architecture: a Worker and your own D1 database with every message, and a Hibira channel that keeps pages live](docs/architecture.svg)
+
+**Request flow**
+
+![Request flow: the Worker stores every message in your own D1 database, and Hibira tells open pages that something is new](docs/request-flow.svg)
 
 - The Worker decides who a visitor is and which rooms they may open. Your app secret never leaves it.
 - Each message and the event about it are stored in one transaction. When Hibira can’t be reached for a moment, the event goes out a little later, and pages that missed one catch up by themselves.

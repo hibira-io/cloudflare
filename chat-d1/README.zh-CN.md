@@ -25,7 +25,13 @@
 
 ## 工作原理
 
-![架构图：Worker 把每条消息存进你自己的 D1 数据库，Hibira 负责通知打开的页面有新内容](docs/architecture.zh-CN.svg)
+**架构**
+
+![架构图：Worker 和你自己的 D1 数据库（保存所有消息），加上让页面实时更新的 Hibira 频道](docs/architecture.zh-CN.svg)
+
+**请求流程**
+
+![请求流程：Worker 把每条消息存进你自己的 D1 数据库，Hibira 负责通知打开的页面有新内容](docs/request-flow.zh-CN.svg)
 
 - 访客是谁、能进哪些聊天室，都由 Worker 判断。app secret 不会离开 Worker。
 - 消息和它的通知在同一个事务里存好。万一暂时连不上 Hibira，通知会晚一点补发；漏掉通知的页面也会自己补上消息。

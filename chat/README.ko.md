@@ -26,7 +26,13 @@
 
 ## 작동 방식
 
-![구성도: Worker가 글쓴이를 확인하고, Hibira가 메시지를 저장해 채팅방의 모든 사람에게 실시간으로 전달합니다](docs/architecture.ko.svg)
+**구성**
+
+![구성도: 설정을 가진 Worker, 그리고 Chat API, 메시지 저장, 채팅방 채널을 맡는 Hibira](docs/architecture.ko.svg)
+
+**요청 흐름**
+
+![요청 흐름: Worker가 글쓴이를 확인하고, Hibira가 메시지를 저장해 채팅방의 모든 사람에게 실시간으로 전달합니다](docs/request-flow.ko.svg)
 
 - 방문자가 누구이고 어느 채팅방에 들어갈 수 있는지는 Worker가 판단합니다. app secret은 Worker 밖으로 나가지 않습니다.
 - 손님은 Worker가 서명한 패스를 받습니다. 이름만 정할 수 있고 ID는 고를 수 없어 다른 사람을 사칭할 수 없습니다.

@@ -26,7 +26,13 @@
 
 ## 仕組み
 
-![構成図：Worker が書き込む人を確認し、Hibira がメッセージを保存してルームの全員にすぐ届けます](docs/architecture.ja.svg)
+**構成**
+
+![構成図：設定を持つ Worker と、Chat API・メッセージの保存・ルームのチャンネルを担う Hibira](docs/architecture.ja.svg)
+
+**リクエストの流れ**
+
+![リクエストの流れ：Worker が書き込む人を確認し、Hibira がメッセージを保存してルームの全員にすぐ届けます](docs/request-flow.ja.svg)
 
 - 訪問者が誰で、どのルームに入れるかは Worker が判断します。app secret が Worker の外に出ることはありません。
 - ゲストには Worker が署名したパスを渡します。選べるのは名前だけで ID は選べないため、他人になりすませません。
