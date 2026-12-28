@@ -61,11 +61,12 @@ export function initials(name) {
   return [...String(name || '?').trim()][0]?.toUpperCase() || '?';
 }
 
-// The same person always gets the same avatar color.
+// The same person always gets the same avatar color. The golden angle keeps
+// IDs that follow each other (user-1, user-2) far apart.
 export function hue(id) {
   let n = 0;
-  for (const c of String(id)) n = (n * 31 + c.charCodeAt(0)) % 360;
-  return n;
+  for (const c of String(id)) n = (n * 31 + c.charCodeAt(0)) % 100_003;
+  return Math.round((n * 137.508) % 360);
 }
 
 export function avatar(id, name, picture) {

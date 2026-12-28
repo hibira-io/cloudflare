@@ -62,6 +62,29 @@ root.append(
   h('div', { class: 'body' }, ui.rooms, h('main', {}, ui.scroll, ui.jump, ui.typing, ui.note, ui.bottom), ui.people),
   h('footer', {}, h('a', { href: 'https://hibira.io', target: '_blank', rel: 'noopener' }, 'Powered by ', h('b', {}, 'Hibira'))),
 );
+// While someone is using a message's buttons, changes wait: a new message
+// would move the buttons away under the pointer. Ten seconds at most.
+const HOLD_MS = 10_000;
+let pointerAt = 0;
+let heldSince = 0;
+let heldTimer;
+function usingMenu() {
+  const menu = ui.list.querySelector('.emoji, .sure');
+  if (menu?.offsetParent) return true;
+  return Date.now() - pointerAt < 1000 && Boolean(ui.list.querySelector('.actions:hover:not(.used)'));
+}
+function hold() {
+  clearTimeout(heldTimer);
+  if (!usingMenu() || (heldSince && Date.now() - heldSince > HOLD_MS)) {
+    heldSince = 0;
+    return false;
+  }
+  heldSince ||= Date.now();
+  heldTimer = setTimeout(paint, 1000);
+  return true;
+}
+ui.scroll.addEventListener('mousemove', () => { pointerAt = Date.now(); });
+for (const type of ['mouseover', 'mouseleave']) ui.scroll.addEventListener(type, () => heldSince && paint());
 ui.scroll.addEventListener('scroll', () => {
   if (atBottom()) ui.jump.hidden = true;
 });
@@ -95,7 +118,7 @@ function dayName(d) {
 
 // Draws what changed and leaves the rest alone.
 function paint() {
-  if (!room.loaded) return;
+  if (!room.loaded || hold()) return;
   const stick = atBottom();
   const messages = room.sorted();
   const items = [];
@@ -125,9 +148,10 @@ function paint() {
     if (!old || old.mark !== mark) {
       el = build();
       if (old) {
-        if (old.el.classList.contains('open')) el.classList.add('open');
+        const refocus = keepMenu(old.el, el);
         if (old.el === at) at = at.nextSibling;
         old.el.replaceWith(el);
+        refocus?.focus();
       }
       painted.set(key, { el, mark });
     }
@@ -216,6 +240,7 @@ function actions(m, own, name) {
       onclick: () => {
         closeMenus();
         box.replaceChildren(...main);
+        box.classList.add('used');
         attempt(() => room.react(m.seq, emoji, !(m.reactions?.[emoji] || []).includes(session.user.id)));
       },
     }, emoji)))),
@@ -243,6 +268,7 @@ function sure(name, label, question, fn) {
       return;
     }
     reset();
+    button.parentElement.classList.add('used');
     fn();
   });
   const reset = () => {
@@ -251,6 +277,14 @@ function sure(name, label, question, fn) {
     button.replaceChildren(icon(name));
   };
   return button;
+}
+
+// Keeps the buttons open, and the keyboard on them, when their message is redrawn.
+// Returns the button to focus once it is on the page.
+function keepMenu(from, to) {
+  if (from.classList.contains('open')) to.classList.add('open');
+  const focused = [...(from.querySelector('.actions')?.children || [])].indexOf(document.activeElement);
+  return to.querySelector('.actions')?.children[focused];
 }
 
 function closeMenus() {
