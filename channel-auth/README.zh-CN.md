@@ -8,6 +8,8 @@
 
 ## 工作原理
 
+![架构图：Worker 校验登录 token 并为订阅签名，浏览器直接连接 Hibira](docs/architecture.zh-CN.svg)
+
 - 网站的登录方式不用改。浏览器发起认证请求时，会一并带上用户的 token（登录服务签发的 JWT）。
 - Worker 用登录服务的公钥校验 token，再按你的规则检查频道，例如“用户可以加入 `private-user-<自己的 ID>` 和任意 `presence-` 频道”。
 - 校验通过后，用 app secret 签名，返回 pusher-js、Laravel Echo 和其他 Pusher 客户端所需的格式。secret 不会离开 Cloudflare，也不保存任何数据。

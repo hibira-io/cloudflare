@@ -14,6 +14,8 @@ AI 聊天的後端，跑在你自己的 Cloudflare 帳號。你的頁面用 Verc
 
 ## 運作方式
 
+![架構圖：Durable Object 呼叫 AI 模型，再透過 Hibira 頻道把回答串流到每個分頁](docs/architecture.zh-TW.svg)
+
 - 頁面把對話和使用者的登入 token 一起送到 `/api/chat`。Worker 會檢查 token（跟 [`channel-auth`](../channel-auth/README.zh-TW.md) 一樣的檢查），也確認這個聊天是他的：聊天 ID 以使用者 ID 開頭，例如 `user_42-5f1c…`。
 - 這個聊天的 Durable Object 呼叫模型，邊寫邊把回答發到 `private-ai-chat-<聊天 ID>`。請求會立刻回應。
 - Worker 同時也是這些頻道的驗證端點，所以只有聊天的主人收得到。

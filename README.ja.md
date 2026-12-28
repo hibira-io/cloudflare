@@ -15,3 +15,5 @@
 ## 開発
 
 各テンプレートは独立した Worker です。フォルダ内で `npm install` と `npm test` を実行するとテストが走ります（Node 20 以上）。
+
+`node diagrams/build.mjs` を実行すると、[`diagrams`](diagrams) の定義から各テンプレートの構成図（`<template>/docs`）を描き直します。

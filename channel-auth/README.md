@@ -13,6 +13,8 @@ with Clerk, Auth0, Supabase or Firebase.
 
 ## How it works
 
+![Architecture: the Worker checks the login token and signs the subscription, and the browser connects to Hibira directly](docs/architecture.svg)
+
 - Your site keeps its login. The browser sends the user's token (a JWT from
   your login provider) with the auth request.
 - The Worker checks the token against your provider's public keys, then

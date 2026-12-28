@@ -15,3 +15,5 @@
 ## การพัฒนา
 
 แต่ละเทมเพลตเป็น Worker แยกอิสระ ในโฟลเดอร์ให้รัน `npm install` และ `npm test` เพื่อรันเทสต์ (Node 20 ขึ้นไป)
+
+รัน `node diagrams/build.mjs` เพื่อวาดแผนภาพสถาปัตยกรรมของทุกเทมเพลต (`<template>/docs`) ใหม่จากข้อกำหนดใน [`diagrams`](diagrams)
