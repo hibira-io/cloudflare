@@ -25,7 +25,13 @@
 
 ## 運作方式
 
-![架構圖：Worker 把每則訊息存進你自己的 D1 資料庫，Hibira 負責通知開著的頁面有新內容](docs/architecture.zh-TW.svg)
+**架構**
+
+![架構圖：Worker 和你自己的 D1 資料庫（保存所有訊息），加上讓頁面即時更新的 Hibira 頻道](docs/architecture.zh-TW.svg)
+
+**請求流程**
+
+![請求流程：Worker 把每則訊息存進你自己的 D1 資料庫，Hibira 負責通知開著的頁面有新內容](docs/request-flow.zh-TW.svg)
 
 - 訪客是誰、能進哪些聊天室，都由 Worker 判斷。app secret 不會離開 Worker。
 - 訊息和它的通知在同一筆交易裡存好。萬一暫時連不上 Hibira，通知會晚一點補送；漏掉通知的頁面也會自己補上訊息。

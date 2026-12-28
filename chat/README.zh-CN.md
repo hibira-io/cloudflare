@@ -26,7 +26,13 @@
 
 ## 工作原理
 
-![架构图：Worker 确认发言的人是谁，Hibira 保存消息并实时送给聊天室里的每个人](docs/architecture.zh-CN.svg)
+**架构**
+
+![架构图：Worker 存放你的配置，Hibira 提供 Chat API、保存消息和聊天室频道](docs/architecture.zh-CN.svg)
+
+**请求流程**
+
+![请求流程：Worker 确认发言的人是谁，Hibira 保存消息并实时送给聊天室里的每个人](docs/request-flow.zh-CN.svg)
 
 - 访客是谁、能进哪些聊天室，都由 Worker 判断。app secret 不会离开 Worker。
 - 访客会拿到 Worker 签发的通行证。访客只能起名字，不能指定 ID，所以没办法冒充别人发言。

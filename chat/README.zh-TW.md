@@ -26,7 +26,13 @@
 
 ## 運作方式
 
-![架構圖：Worker 確認發言的人是誰，Hibira 保存訊息並即時送給聊天室裡的每個人](docs/architecture.zh-TW.svg)
+**架構**
+
+![架構圖：Worker 放你的設定，Hibira 提供 Chat API、保存訊息和聊天室頻道](docs/architecture.zh-TW.svg)
+
+**請求流程**
+
+![請求流程：Worker 確認發言的人是誰，Hibira 保存訊息並即時送給聊天室裡的每個人](docs/request-flow.zh-TW.svg)
 
 - 訪客是誰、能進哪些聊天室，都由 Worker 判斷。app secret 不會離開 Worker。
 - 訪客會拿到 Worker 簽發的通行證。訪客只能取名字，不能指定 ID，所以沒辦法冒充別人發言。
