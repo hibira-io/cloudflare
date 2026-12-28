@@ -6,7 +6,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directories: [/ai-streaming, /channel-auth, /waiting-room]
+    directories: [/ai-streaming, /channel-auth, /chat, /chat-d1, /waiting-room]
     schedule: { interval: monthly }
     open-pull-requests-limit: 2
     groups:
