@@ -8,7 +8,13 @@
 
 ## 작동 방식
 
-![구성도: Worker가 로그인 토큰을 확인하고 구독에 서명하며, 브라우저는 Hibira에 직접 연결합니다](docs/architecture.ko.svg)
+**구성**
+
+![구성도: 앱 시크릿과 채널 규칙을 가진 Worker, 로그인 서비스, Hibira 채널](docs/architecture.ko.svg)
+
+**요청 흐름**
+
+![요청 흐름: Worker가 로그인 토큰을 확인하고 구독에 서명하며, 브라우저는 Hibira에 직접 연결합니다](docs/request-flow.ko.svg)
 
 - 사이트의 로그인은 그대로 둡니다. 브라우저가 인증 요청과 함께 사용자의 토큰(로그인 서비스가 발급한 JWT)을 보냅니다.
 - Worker는 로그인 서비스의 공개 키로 토큰을 확인하고, 규칙으로 채널을 확인합니다. 예: "사용자는 `private-user-<자기 ID>`와 모든 `presence-` 채널에 참여할 수 있다".

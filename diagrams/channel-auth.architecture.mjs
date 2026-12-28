@@ -1,0 +1,35 @@
+export default {
+  title: {
+    en: 'Architecture: one Worker with your app secret and channel rules, your login provider, and Hibira channels',
+    'zh-TW': '架構圖：一個 Worker（放 app secret 和頻道規則）、你的登入服務，以及 Hibira 頻道',
+    'zh-CN': '架构图：一个 Worker（存放 app secret 和频道规则）、你的登录服务，以及 Hibira 频道',
+    ja: '構成図：アプリのシークレットとチャンネルのルールを持つ Worker、ログインサービス、Hibira のチャンネル',
+    ko: '구성도: 앱 시크릿과 채널 규칙을 가진 Worker, 로그인 서비스, Hibira 채널',
+    th: 'แผนภาพสถาปัตยกรรม: Worker ที่เก็บซีเคร็ตของแอปและกฎของช่อง บริการล็อกอินของคุณ และช่องของ Hibira',
+    vi: 'Sơ đồ kiến trúc: một Worker giữ secret của ứng dụng và quy tắc kênh, dịch vụ đăng nhập và các kênh Hibira',
+  },
+  height: 390,
+  zones: [
+    { kind: 'cloudflare', x: 330, y: 64, w: 300, h: 302, label: { en: 'Your Cloudflare account', 'zh-TW': '你的 Cloudflare 帳號', 'zh-CN': '你的 Cloudflare 账号', ja: 'あなたの Cloudflare アカウント', ko: '내 Cloudflare 계정', th: 'บัญชี Cloudflare ของคุณ', vi: 'Tài khoản Cloudflare của bạn' } },
+    { kind: 'hibira', x: 700, y: 64, w: 236, h: 302, label: 'Hibira' },
+  ],
+  boxes: [
+    { x: 24, y: 108, w: 220, h: 90, title: { en: 'Your site or app', 'zh-TW': '你的網站或 App', 'zh-CN': '你的网站或 App', ja: 'あなたのサイトやアプリ', ko: '내 사이트나 앱', th: 'เว็บไซต์หรือแอปของคุณ', vi: 'Trang web hoặc ứng dụng' }, sub: 'pusher-js, Laravel Echo' },
+    { x: 24, y: 256, w: 220, h: 92, title: { en: 'Your login provider', 'zh-TW': '你的登入服務', 'zh-CN': '你的登录服务', ja: 'ログインサービス', ko: '로그인 서비스', th: 'บริการล็อกอินของคุณ', vi: 'Dịch vụ đăng nhập' }, sub: { en: 'Issues tokens, publishes its public keys', 'zh-TW': '發 token、提供公開金鑰', 'zh-CN': '签发 token、提供公钥', ja: 'トークンを発行し、公開鍵を提供', ko: '토큰 발급, 공개 키 제공', th: 'ออกโทเค็นและเผยแพร่คีย์สาธารณะ', vi: 'Cấp token, công bố khóa công khai' } },
+    { x: 348, y: 108, w: 264, h: 90, title: 'Worker', sub: { en: 'Signs subscriptions, stores no user data', 'zh-TW': '幫訂閱簽名，不儲存使用者資料', 'zh-CN': '为订阅签名，不保存用户数据', ja: '購読に署名。ユーザーデータは保存しない', ko: '구독에 서명, 사용자 데이터는 저장하지 않음', th: 'เซ็นการสมัครรับช่อง ไม่เก็บข้อมูลผู้ใช้', vi: 'Ký lượt đăng ký kênh, không lưu dữ liệu người dùng' } },
+    { x: 348, y: 250, w: 126, h: 98, title: { en: 'Settings', 'zh-TW': '設定', 'zh-CN': '配置', ja: '設定', ko: '설정', th: 'การตั้งค่า', vi: 'Cài đặt' }, sub: { en: 'App secret, channel rules', 'zh-TW': 'app secret、頻道規則', 'zh-CN': 'app secret、频道规则', ja: 'シークレットとルール', ko: '앱 시크릿, 채널 규칙', th: 'ซีเคร็ตและกฎของช่อง', vi: 'Secret, quy tắc kênh' } },
+    { x: 486, y: 250, w: 126, h: 98, title: { en: 'Rate limit', 'zh-TW': '頻率限制', 'zh-CN': '频率限制', ja: '回数制限', ko: '횟수 제한', th: 'จำกัดอัตรา', vi: 'Giới hạn tần suất' }, sub: { en: 'For /publish', 'zh-TW': '用於 /publish', 'zh-CN': '用于 /publish', ja: '/publish 用', ko: '/publish용', th: 'สำหรับ /publish', vi: 'Cho /publish' } },
+    { x: 718, y: 108, w: 200, h: 90, title: { en: 'Channels', 'zh-TW': '頻道', 'zh-CN': '频道', ja: 'チャンネル', ko: '채널', th: 'ช่อง', vi: 'Kênh' }, sub: 'private-, presence-' },
+    { x: 718, y: 250, w: 200, h: 98, title: 'HTTP API', sub: { en: 'Optional: only when PUBLISH is set', 'zh-TW': '選用：設定 PUBLISH 才會用到', 'zh-CN': '可选：设置 PUBLISH 才会用到', ja: '任意：PUBLISH を設定したときだけ', ko: '선택: PUBLISH를 설정한 경우만', th: 'ไม่บังคับ: ใช้เมื่อตั้งค่า PUBLISH', vi: 'Tùy chọn: chỉ khi đặt PUBLISH' } },
+  ],
+  links: [
+    { points: [[134, 108], [134, 34], [818, 34], [818, 108]], label: 'WebSocket', at: [480, 34] },
+    { points: [[244, 135], [348, 135]], label: 'HTTPS', at: [287, 135] },
+    { points: [[134, 198], [134, 256]] },
+    { points: [[348, 175], [287, 175], [287, 302], [244, 302]], label: 'HTTPS', at: [287, 232] },
+    { points: [[411, 198], [411, 250]] },
+    { points: [[549, 198], [549, 250]] },
+    { points: [[612, 153], [665, 153], [665, 299], [718, 299]], dashed: true, label: 'HTTPS', at: [665, 226] },
+    { points: [[818, 198], [818, 250]] },
+  ],
+};

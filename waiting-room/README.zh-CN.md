@@ -8,7 +8,13 @@
 
 ## 工作原理
 
-![架构图：Worker 位于网站前面，把没有 pass 的访客带到 Hibira 等候页](docs/architecture.zh-CN.svg)
+**架构**
+
+![架构图：Worker 在你的网站前面，等候页、队列和控制台都在 Hibira](docs/architecture.zh-CN.svg)
+
+**请求流程**
+
+![请求流程：Worker 位于网站前面，把没有 pass 的访客带到 Hibira 等候页](docs/request-flow.zh-CN.svg)
 
 - 访客打开受保护的页面，例如 `/drop`。没有 pass 时，Worker 会把他带到托管的等候页，领取排队号码并查看队伍进度。
 - 轮到他时，他会带着签名的 pass 回来。Worker 用你的 app secret 校验签名（HMAC-SHA256，在 Worker 内完成，无需请求 Hibira），把 pass 存入 HttpOnly cookie，然后放行。

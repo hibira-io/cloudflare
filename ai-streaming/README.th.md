@@ -14,7 +14,13 @@
 
 ## ทำงานอย่างไร
 
-![แผนภาพสถาปัตยกรรม: Durable Object เรียกโมเดล AI แล้วสตรีมคำตอบไปทุกแท็บผ่านช่องของ Hibira](docs/architecture.th.svg)
+**สถาปัตยกรรม**
+
+![แผนภาพสถาปัตยกรรม: Worker, Durable Object หนึ่งตัวต่อแชตที่เก็บบทสนทนา โมเดล AI และช่องส่วนตัวของ Hibira](docs/architecture.th.svg)
+
+**ลำดับคำขอ**
+
+![ลำดับคำขอ: Durable Object เรียกโมเดล AI แล้วสตรีมคำตอบไปทุกแท็บผ่านช่องของ Hibira](docs/request-flow.th.svg)
 
 - หน้าเว็บส่งบทสนทนาพร้อมโทเค็นล็อกอินของผู้ใช้ไปที่ `/api/chat` Worker ตรวจโทเค็น (แบบเดียวกับ [`channel-auth`](../channel-auth/README.th.md)) และตรวจว่าแชตเป็นของผู้ใช้ โดย ID แชตขึ้นต้นด้วย ID ผู้ใช้ เช่น `user_42-5f1c…`
 - Durable Object ของแชตเรียกโมเดล และส่งคำตอบไปที่ `private-ai-chat-<ID แชต>` ขณะเขียน คำขอจะตอบกลับทันที

@@ -22,5 +22,5 @@ the button.
 Every template is a standalone Worker. In its folder, `npm install` and
 `npm test` run its tests (Node 20 or later).
 
-`node diagrams/build.mjs` redraws every architecture diagram
-(`<template>/docs`) from its spec in [`diagrams`](diagrams).
+`node diagrams/build.mjs` redraws every template's architecture and
+request flow diagrams (`<template>/docs`) from the specs in [`diagrams`](diagrams).

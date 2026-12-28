@@ -1,12 +1,12 @@
 export default {
   title: {
-    en: 'Architecture: a Durable Object calls the AI model and streams the answer to every tab over a Hibira channel',
-    'zh-TW': '架構圖：Durable Object 呼叫 AI 模型，再透過 Hibira 頻道把回答串流到每個分頁',
-    'zh-CN': '架构图：Durable Object 调用 AI 模型，再通过 Hibira 频道把回答流式传到每个标签页',
-    ja: '構成図：Durable Object が AI モデルを呼び出し、Hibira チャンネルで回答をすべてのタブに届けます',
-    ko: '구성도: Durable Object가 AI 모델을 호출하고 Hibira 채널로 모든 탭에 답변을 스트리밍합니다',
-    th: 'แผนภาพสถาปัตยกรรม: Durable Object เรียกโมเดล AI แล้วสตรีมคำตอบไปทุกแท็บผ่านช่องของ Hibira',
-    vi: 'Sơ đồ kiến trúc: Durable Object gọi mô hình AI và truyền câu trả lời đến mọi tab qua kênh Hibira',
+    en: 'Request flow: a Durable Object calls the AI model and streams the answer to every tab over a Hibira channel',
+    'zh-TW': '請求流程：Durable Object 呼叫 AI 模型，再透過 Hibira 頻道把回答串流到每個分頁',
+    'zh-CN': '请求流程：Durable Object 调用 AI 模型，再通过 Hibira 频道把回答流式传到每个标签页',
+    ja: 'リクエストの流れ：Durable Object が AI モデルを呼び出し、Hibira チャンネルで回答をすべてのタブに届けます',
+    ko: '요청 흐름: Durable Object가 AI 모델을 호출하고 Hibira 채널로 모든 탭에 답변을 스트리밍합니다',
+    th: 'ลำดับคำขอ: Durable Object เรียกโมเดล AI แล้วสตรีมคำตอบไปทุกแท็บผ่านช่องของ Hibira',
+    vi: 'Luồng yêu cầu: Durable Object gọi mô hình AI và truyền câu trả lời đến mọi tab qua kênh Hibira',
   },
   height: 450,
   zones: [

@@ -8,7 +8,13 @@
 
 ## 仕組み
 
-![構成図：Worker がサイトの手前に立ち、パスのない訪問者を Hibira の待機ページへ送ります](docs/architecture.ja.svg)
+**構成**
+
+![構成図：サイトの手前に Worker、待機ページ・キュー・ポータルは Hibira 側](docs/architecture.ja.svg)
+
+**リクエストの流れ**
+
+![リクエストの流れ：Worker がサイトの手前に立ち、パスのない訪問者を Hibira の待機ページへ送ります](docs/request-flow.ja.svg)
 
 - 訪問者が保護されたページ（例：`/drop`）を開きます。パスがなければ、Worker はホスト型の待機ページへ送り、訪問者はそこで整理番号を受け取って列の進みを見ます。
 - 順番が来ると、署名付きのパスを持って戻ってきます。Worker はアプリのシークレットで署名を確認し（HMAC-SHA256、Worker 内で完結し Hibira への通信なし）、パスを HttpOnly Cookie に保存して通します。
