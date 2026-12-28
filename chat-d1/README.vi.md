@@ -55,7 +55,7 @@ Một phòng chat hoàn chỉnh trong tài khoản Cloudflare của bạn: mở 
    | `LIVE_TEXT` | `true`: đưa nội dung vào sự kiện trực tiếp. Xem [Chi phí](#chi-phí) |
    | `PRIVATE_CHATS` | `true`: bật API cho trò chuyện riêng và nhóm |
 
-3. Sao chép địa chỉ Worker mới, ví dụ `https://hibira-chat-d1.YOUR-SUBDOMAIN.workers.dev`, rồi thêm vào **nguồn được phép** trong cài đặt ứng dụng trên bảng điều khiển Hibira.
+3. Sao chép địa chỉ Worker mới, ví dụ `https://hibira-chat-d1.YOUR-SUBDOMAIN.workers.dev`, rồi thêm vào **Origin được phép** trong cài đặt ứng dụng trên bảng điều khiển Hibira.
 4. Mở địa chỉ đó với `/setup` ở cuối. Trang cho biết còn thiếu gì và hiện dòng mã để dán vào trang web. Bản thân địa chỉ chính là phòng chat.
 
 ## Đặt vào trang web

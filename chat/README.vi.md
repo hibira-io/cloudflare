@@ -53,7 +53,7 @@ Một phòng chat hoàn chỉnh trong tài khoản Cloudflare của bạn: mở 
    | `ALLOWED_ORIGINS` | Trang web được hiển thị chat, ví dụ `https://www.example.com`. `*` cho phép tất cả |
    | `ALLOW_FILES` | `true`: thành viên gửi được ảnh và tệp |
 
-3. Sao chép địa chỉ Worker mới, ví dụ `https://hibira-chat.YOUR-SUBDOMAIN.workers.dev`, rồi thêm vào **nguồn được phép** trong cài đặt ứng dụng trên bảng điều khiển Hibira.
+3. Sao chép địa chỉ Worker mới, ví dụ `https://hibira-chat.YOUR-SUBDOMAIN.workers.dev`, rồi thêm vào **Origin được phép** trong cài đặt ứng dụng trên bảng điều khiển Hibira.
 4. Mở địa chỉ đó với `/setup` ở cuối. Trang cho biết còn thiếu gì và hiện dòng mã để dán vào trang web. Bản thân địa chỉ chính là phòng chat.
 
 ## Đặt vào trang web

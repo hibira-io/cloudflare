@@ -53,7 +53,7 @@
    | `ALLOWED_ORIGINS` | 채팅을 표시할 수 있는 사이트. 예: `https://www.example.com`. `*`는 모두 허용 |
    | `ALLOW_FILES` | `true`: 회원이 사진과 파일을 보낼 수 있음 |
 
-3. 새 Worker의 주소(예: `https://hibira-chat.YOUR-SUBDOMAIN.workers.dev`)를 복사해 Hibira 콘솔의 앱 설정에서 **허용된 출처**에 추가합니다.
+3. 새 Worker의 주소(예: `https://hibira-chat.YOUR-SUBDOMAIN.workers.dev`)를 복사해 Hibira 콘솔의 앱 설정에서 **허용 오리진**에 추가합니다.
 4. 그 주소 끝에 `/setup`을 붙여 엽니다. 빠진 설정이 있으면 알려 주고, 사이트에 붙일 한 줄도 보여 줍니다. 주소 자체가 채팅방입니다.
 
 ## 사이트에 넣기
