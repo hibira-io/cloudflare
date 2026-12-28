@@ -1,12 +1,12 @@
 export default {
   title: {
-    en: 'Architecture: the Worker checks the login token and signs the subscription, and the browser connects to Hibira directly',
-    'zh-TW': '架構圖：Worker 檢查登入 token 並幫訂閱簽名，瀏覽器直接連到 Hibira',
-    'zh-CN': '架构图：Worker 校验登录 token 并为订阅签名，浏览器直接连接 Hibira',
-    ja: '構成図：Worker がログイントークンを確認して購読に署名し、ブラウザは Hibira に直接接続します',
-    ko: '구성도: Worker가 로그인 토큰을 확인하고 구독에 서명하며, 브라우저는 Hibira에 직접 연결합니다',
-    th: 'แผนภาพสถาปัตยกรรม: Worker ตรวจโทเค็นล็อกอินและเซ็นการสมัครรับช่อง ส่วนเบราว์เซอร์เชื่อมต่อกับ Hibira โดยตรง',
-    vi: 'Sơ đồ kiến trúc: Worker kiểm tra token đăng nhập và ký lượt đăng ký kênh, trình duyệt kết nối thẳng đến Hibira',
+    en: 'Request flow: the Worker checks the login token and signs the subscription, and the browser connects to Hibira directly',
+    'zh-TW': '請求流程：Worker 檢查登入 token 並幫訂閱簽名，瀏覽器直接連到 Hibira',
+    'zh-CN': '请求流程：Worker 校验登录 token 并为订阅签名，浏览器直接连接 Hibira',
+    ja: 'リクエストの流れ：Worker がログイントークンを確認して購読に署名し、ブラウザは Hibira に直接接続します',
+    ko: '요청 흐름: Worker가 로그인 토큰을 확인하고 구독에 서명하며, 브라우저는 Hibira에 직접 연결합니다',
+    th: 'ลำดับคำขอ: Worker ตรวจโทเค็นล็อกอินและเซ็นการสมัครรับช่อง ส่วนเบราว์เซอร์เชื่อมต่อกับ Hibira โดยตรง',
+    vi: 'Luồng yêu cầu: Worker kiểm tra token đăng nhập và ký lượt đăng ký kênh, trình duyệt kết nối thẳng đến Hibira',
   },
   height: 440,
   zones: [

@@ -16,4 +16,4 @@
 
 각 템플릿은 독립된 Worker입니다. 폴더에서 `npm install`과 `npm test`를 실행하면 테스트가 돌아갑니다(Node 20 이상).
 
-`node diagrams/build.mjs`를 실행하면 [`diagrams`](diagrams)의 정의로 각 템플릿의 구성도(`<template>/docs`)를 다시 그립니다.
+`node diagrams/build.mjs`를 실행하면 [`diagrams`](diagrams)의 정의로 각 템플릿의 구성도와 요청 흐름도(`<template>/docs`)를 다시 그립니다.

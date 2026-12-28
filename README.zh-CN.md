@@ -16,4 +16,4 @@
 
 每个模板都是独立的 Worker。在文件夹里运行 `npm install` 和 `npm test` 即可跑测试（需要 Node 20 及以上）。
 
-`node diagrams/build.mjs` 会根据 [`diagrams`](diagrams) 里的配置，重新绘制每个模板的架构图（`<template>/docs`）。
+`node diagrams/build.mjs` 会根据 [`diagrams`](diagrams) 里的配置，重新绘制每个模板的架构图和请求流程图（`<template>/docs`）。

@@ -8,7 +8,13 @@
 
 ## 運作方式
 
-![架構圖：Worker 檢查登入 token 並幫訂閱簽名，瀏覽器直接連到 Hibira](docs/architecture.zh-TW.svg)
+**架構**
+
+![架構圖：一個 Worker（放 app secret 和頻道規則）、你的登入服務，以及 Hibira 頻道](docs/architecture.zh-TW.svg)
+
+**請求流程**
+
+![請求流程：Worker 檢查登入 token 並幫訂閱簽名，瀏覽器直接連到 Hibira](docs/request-flow.zh-TW.svg)
 
 - 網站的登入方式不用改。瀏覽器發驗證請求時，會一起送出使用者的 token（登入服務發的 JWT）。
 - Worker 用登入服務的公開金鑰檢查 token，再用你的規則檢查頻道，例如「使用者可以加入 `private-user-<自己的 ID>` 和任何 `presence-` 頻道」。

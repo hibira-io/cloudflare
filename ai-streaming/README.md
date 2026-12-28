@@ -22,7 +22,13 @@ OpenAI-compatible API work too.
 
 ## How it works
 
-![Architecture: a Durable Object calls the AI model and streams the answer to every tab over a Hibira channel](docs/architecture.svg)
+**Architecture**
+
+![Architecture: a Worker, one Durable Object per chat with the conversation, an AI model, and a private Hibira channel](docs/architecture.svg)
+
+**Request flow**
+
+![Request flow: a Durable Object calls the AI model and streams the answer to every tab over a Hibira channel](docs/request-flow.svg)
 
 - The page posts the conversation to `/api/chat` with the user's login token.
   The Worker checks the token (the same check as

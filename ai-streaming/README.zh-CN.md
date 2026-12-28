@@ -14,7 +14,13 @@ AI 聊天的后端，运行在你自己的 Cloudflare 账号。你的页面用 V
 
 ## 工作原理
 
-![架构图：Durable Object 调用 AI 模型，再通过 Hibira 频道把回答流式传到每个标签页](docs/architecture.zh-CN.svg)
+**架构**
+
+![架构图：Worker、每个聊天一个 Durable Object（保存对话）、AI 模型，以及 Hibira 私有频道](docs/architecture.zh-CN.svg)
+
+**请求流程**
+
+![请求流程：Durable Object 调用 AI 模型，再通过 Hibira 频道把回答流式传到每个标签页](docs/request-flow.zh-CN.svg)
 
 - 页面把对话和用户的登录 token 一起发到 `/api/chat`。Worker 会校验 token（与 [`channel-auth`](../channel-auth/README.zh-CN.md) 相同的校验），并确认这个聊天属于该用户：聊天 ID 以用户 ID 开头，例如 `user_42-5f1c…`。
 - 该聊天的 Durable Object 调用模型，边生成边把回答发布到 `private-ai-chat-<聊天 ID>`。请求会立即返回。

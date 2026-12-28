@@ -8,7 +8,13 @@
 
 ## 工作原理
 
-![架构图：Worker 校验登录 token 并为订阅签名，浏览器直接连接 Hibira](docs/architecture.zh-CN.svg)
+**架构**
+
+![架构图：一个 Worker（存放 app secret 和频道规则）、你的登录服务，以及 Hibira 频道](docs/architecture.zh-CN.svg)
+
+**请求流程**
+
+![请求流程：Worker 校验登录 token 并为订阅签名，浏览器直接连接 Hibira](docs/request-flow.zh-CN.svg)
 
 - 网站的登录方式不用改。浏览器发起认证请求时，会一并带上用户的 token（登录服务签发的 JWT）。
 - Worker 用登录服务的公钥校验 token，再按你的规则检查频道，例如“用户可以加入 `private-user-<自己的 ID>` 和任意 `presence-` 频道”。

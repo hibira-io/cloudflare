@@ -1,12 +1,12 @@
 export default {
   title: {
-    en: 'Architecture: the Worker sits in front of your site and sends visitors without a pass to the Hibira waiting page',
-    'zh-TW': '架構圖：Worker 擋在網站前面，把沒有 pass 的訪客帶到 Hibira 等候頁',
-    'zh-CN': '架构图：Worker 位于网站前面，把没有 pass 的访客带到 Hibira 等候页',
-    ja: '構成図：Worker がサイトの手前に立ち、パスのない訪問者を Hibira の待機ページへ送ります',
-    ko: '구성도: Worker가 사이트 앞에서 패스가 없는 방문자를 Hibira 대기 페이지로 보냅니다',
-    th: 'แผนภาพสถาปัตยกรรม: Worker อยู่หน้าเว็บไซต์ของคุณ และส่งผู้เข้าชมที่ไม่มี pass ไปหน้ารอของ Hibira',
-    vi: 'Sơ đồ kiến trúc: Worker đứng trước trang web và đưa khách chưa có pass đến trang chờ của Hibira',
+    en: 'Request flow: the Worker sits in front of your site and sends visitors without a pass to the Hibira waiting page',
+    'zh-TW': '請求流程：Worker 擋在網站前面，把沒有 pass 的訪客帶到 Hibira 等候頁',
+    'zh-CN': '请求流程：Worker 位于网站前面，把没有 pass 的访客带到 Hibira 等候页',
+    ja: 'リクエストの流れ：Worker がサイトの手前に立ち、パスのない訪問者を Hibira の待機ページへ送ります',
+    ko: '요청 흐름: Worker가 사이트 앞에서 패스가 없는 방문자를 Hibira 대기 페이지로 보냅니다',
+    th: 'ลำดับคำขอ: Worker อยู่หน้าเว็บไซต์ของคุณ และส่งผู้เข้าชมที่ไม่มี pass ไปหน้ารอของ Hibira',
+    vi: 'Luồng yêu cầu: Worker đứng trước trang web và đưa khách chưa có pass đến trang chờ của Hibira',
   },
   height: 420,
   zones: [
