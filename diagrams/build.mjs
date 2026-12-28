@@ -51,7 +51,7 @@ function draw(spec, lang) {
   for (const b of spec.boxes) parts.push(box(b, t, lang));
   const { arrows = [], links = [], steps = [] } = spec;
   for (const a of [...links, ...arrows]) parts.push(arrow(a));
-  for (const l of links) if (l.label) parts.push(linkLabel(l));
+  for (const l of links) if (l.label) parts.push(linkLabel(t(l.label), l.at));
   for (const a of arrows) {
     const [x, y] = a.badge;
     parts.push(`<circle class="badge" cx="${x}" cy="${y}" r="13"/><text class="bn" x="${x}" y="${y + 5}" text-anchor="middle">${a.n}</text>`);
@@ -115,22 +115,22 @@ function box(b, t, lang) {
     + textLines(sub, cx, top + title.length * 22 + 18, 'bs', 19, 'middle');
 }
 
-// The protocol two parts speak, on the line between them.
-function linkLabel({ label, at: [x, y] }) {
+// The protocol two parts speak, or what takes this way, on the line between them.
+function linkLabel(label, [x, y]) {
   const w = measure(label, 13) + 14;
   return `<rect class="lb" x="${x - w / 2}" y="${y - 11}" width="${w}" height="22" rx="6"/><text class="lt" x="${x}" y="${y + 5}" text-anchor="middle">${esc(label)}</text>`;
 }
 
 // Points joined by straight lines with rounded corners. Numbered arrows have
-// a head; an architecture's links don't.
-function arrow({ n, points, dashed, both }) {
+// a head; links only with `head`.
+function arrow({ n, head = Boolean(n), points, dashed, both }) {
   let d = `M${points[0].join(' ')}`;
   for (let i = 1; i < points.length - 1; i++) {
     const [p, c, n] = [points[i - 1], points[i], points[i + 1]];
     d += `L${toward(c, p, 12).join(' ')}Q${c.join(' ')} ${toward(c, n, 12).join(' ')}`;
   }
   d += `L${points.at(-1).join(' ')}`;
-  return `<path class="line${dashed ? ' dash' : ''}" d="${d}"${n ? ' marker-end="url(#a)"' : ''}${both ? ' marker-start="url(#a)"' : ''}/>`;
+  return `<path class="line${dashed ? ' dash' : ''}" d="${d}"${head ? ' marker-end="url(#a)"' : ''}${both ? ' marker-start="url(#a)"' : ''}/>`;
 }
 
 function toward([x, y], [tx, ty], by) {
