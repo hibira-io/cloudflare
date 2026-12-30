@@ -38,9 +38,15 @@
    | `CHANNELS` | 로그인한 사용자가 참여할 수 있는 채널. 기본값 `private-user-{id},presence-*` |
    | `USER_INFO` | 프레즌스 채널에서 다른 멤버에게 보이는 클레임. 기본값 `name,picture` |
    | `ALLOWED_ORIGINS` | 사이트 주소. 예: `https://shop.example.com`. `*`는 모두 허용 |
-   | `PUBLISH` | 선택: 로그인한 사용자가 `/publish`로 보낼 수 있는 채널. 규칙은 `CHANNELS`와 같습니다. 비워 두면 꺼집니다 |
+   | `PUBLISH` | 선택: 로그인한 사용자가 `/publish`로 보낼 수 있는 채널. 규칙은 `CHANNELS`와 같습니다. `none`이면 꺼집니다 |
    | `PUBLISH_EVENTS` | 선택: 보낼 수 있는 이벤트 이름. 예: `message,reaction`. 기본값 `*` |
    | `HIBIRA_APP_ID` | 앱 ID. `PUBLISH`를 쓸 때만 필요합니다 |
+
+   Cloudflare 양식에서:
+
+   - 먼저 GitHub 연결을 요청하면, 연결한 뒤 이 템플릿으로 돌아오지 않을 수 있습니다. 위의 버튼을 다시 누르세요.
+   - 비워 둘 수 있는 항목은 없습니다. 쓰지 않는 선택 설정은 `none` 그대로 두세요.
+   - 브라우저가 저장된 이메일과 비밀번호를 자동으로 채울 수 있습니다. 지운 다음 내 값을 붙여 넣으세요.
 
 3. 클라이언트가 이 Worker를 가리키도록 설정합니다.
 
@@ -75,7 +81,7 @@
 | Cloudflare Access | `https://TEAM.cloudflareaccess.com/cdn-cgi/access/certs` | `https://TEAM.cloudflareaccess.com` | 애플리케이션의 AUD 태그 |
 | 직접 운영하는 서버 | 해당 JWKS 주소. HS256 토큰이라면 `JWT_SECRET` 시크릿을 설정 | | |
 
-RS256, ES256, HS256 토큰을 받으며 `exp`는 필수입니다. 기존 JWT 시크릿을 쓰는 Supabase 프로젝트는 `JWKS_URL`을 비우고 `npx wrangler secret put JWT_SECRET`을 실행하세요. Supabase는 이름을 `user_metadata` 아래에 두므로 `USER_INFO`를 `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`로 설정합니다.
+RS256, ES256, HS256 토큰을 받으며 `exp`는 필수입니다. 기존 JWT 시크릿을 쓰는 Supabase 프로젝트는 `JWKS_URL`을 `none`으로 두고 `npx wrangler secret put JWT_SECRET`을 실행하세요. Supabase는 이름을 `user_metadata` 아래에 두므로 `USER_INFO`를 `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`로 설정합니다.
 
 Cloudflare Access를 쓴다면 `admin.example.com/pusher/*`처럼 보호된 호스트 이름 아래 경로에 Worker를 두세요. Access가 `Cf-Access-Jwt-Assertion` 헤더로 토큰을 직접 보내므로 클라이언트에 `headersProvider`가 필요 없습니다.
 

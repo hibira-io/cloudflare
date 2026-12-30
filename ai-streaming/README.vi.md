@@ -46,6 +46,12 @@ Các sự kiện của câu trả lời được tính là tin nhắn trong gói
    | `SYSTEM_PROMPT` | Chỉ dẫn cho trợ lý trước mỗi cuộc chat |
    | `ALLOWED_ORIGINS` | Địa chỉ trang web của bạn, ví dụ `https://shop.example.com` |
 
+   Trên biểu mẫu của Cloudflare:
+
+   - Nếu được yêu cầu kết nối GitHub trước, sau đó bạn có thể không quay lại mẫu này. Hãy bấm lại nút ở trên.
+   - Không ô nào được để trống. Với các mục không bắt buộc mà bạn không dùng, giữ nguyên `none`.
+   - Trình duyệt có thể tự điền email và mật khẩu đã lưu vào các ô. Hãy xóa đi trước khi dán giá trị của bạn.
+
 3. Trong trang của bạn:
 
    ```tsx

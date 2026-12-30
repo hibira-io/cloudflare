@@ -50,7 +50,7 @@
    | `CHAT_TITLE` | 显示在最上面的名称，例如 `小日子社群` |
    | `ACCENT_COLOR` | 你的品牌色，格式是 `#rrggbb` |
    | `ROOMS` | 聊天室，格式是 `id=名称`：`general=大厅,help=提问` |
-   | `RETENTION_DAYS` | 消息保留几天，例如 `90`；留空就一直保留。详见[消息保留多久](#消息保留多久) |
+   | `RETENTION_DAYS` | 消息保留几天，例如 `90`；`none` 就一直保留。详见[消息保留多久](#消息保留多久) |
    | `ALLOW_GUESTS` | `true`：起个名字就能聊；`read`：访客只能看；`false`：只限会员 |
    | `JWKS_URL` | 可选：登录服务的公钥，让会员以自己的身份发言。Clerk、Auth0、Supabase、Firebase 和 Cloudflare Access 的地址见 [`channel-auth`](../channel-auth/README.zh-CN.md) |
    | `JWT_ISSUER`, `JWT_AUDIENCE` | 可选，额外校验 token |
@@ -60,6 +60,12 @@
    | `PURGE_PER_HOUR` | 每小时最多删除几条旧消息，免费方案用 `500` 就好 |
    | `LIVE_TEXT` | `true`：消息文字直接放进实时通知，详见[费用](#费用) |
    | `PRIVATE_CHATS` | `true`：开启一对一和群组对话的 API |
+
+   填写 Cloudflare 表单时：
+
+   - 如果它要你先连接 GitHub，连好之后不一定会回到这个模板，再点一次上方的按钮就行。
+   - 每个字段都不能留空。用不到的可选设置，保留 `none` 即可。
+   - 浏览器可能会自动填入保存过的邮箱和密码，粘贴你的设置前请先清掉。
 
 3. 复制新 Worker 的网址，例如 `https://hibira-chat-d1.YOUR-SUBDOMAIN.workers.dev`，到 Hibira 控制台的 app 设置，加进**允许的来源**。
 4. 打开这个网址，后面加上 `/setup`。缺了什么它会告诉你，也会列出要贴到网站的那一行。网址本身就是聊天室。

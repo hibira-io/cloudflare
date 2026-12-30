@@ -33,9 +33,15 @@
    | `HIBIRA_ROOM` | 房間名稱，預設 `presale` |
    | `PROTECT_PATHS` | 需要 pass 的路徑，用逗號分隔，`*` 代表任意字元。預設 `/drop,/drop/*` |
    | `SKIP_PATHS` | 不用 pass 也能載入的路徑，例如樣式和圖片 |
-   | `ORIGIN` | 用路由（第 3 步）時留空。想先用 `workers.dev` 網址試用時再填 |
-   | `HIBIRA_LANG` | 等候頁的語言，例如 `ja`。留空則跟著瀏覽器 |
+   | `ORIGIN` | 用路由（第 3 步）時保留 `none`。想先用 `workers.dev` 網址試用時再填 |
+   | `HIBIRA_LANG` | 等候頁的語言，例如 `ja`。`none` 則跟著瀏覽器 |
    | `FAIL_OPEN` | 設成 `true` 時，等候頁連不上就直接放訪客進來 |
+
+   填 Cloudflare 表單時：
+
+   - 如果它要你先連接 GitHub，連好之後不一定會回到這個範本，再按一次上方的按鈕就好。
+   - 每個欄位都不能留空。用不到的選填設定，保留 `none` 就行。
+   - 瀏覽器可能會自動填入存過的 email 和密碼，貼上你的設定前請先清掉。
 
 3. 把 Worker 放到網站前面：在 Worker 的 **Settings → Domains & Routes** 加上路由，例如在你的 zone 上加 `shop.example.com/drop*`。只有這個路由上的請求會執行 Worker，網站其他部分不會多花錢。
 
@@ -67,7 +73,7 @@ Worker 也能在你自己的網域上提供等候室的即時控制台：人數�
 
 | 設定 | 要填什麼 |
 | --- | --- |
-| `ADMIN_PATH` | 控制台的路徑，例如 `/hibira-admin`。留空就是關閉 |
+| `ADMIN_PATH` | 控制台的路徑，例如 `/hibira-admin`。`none` 就是關閉 |
 | `HIBIRA_APP_ID` | 你的 app ID，在 app 頁面 |
 | `ADMIN_ROLE` | `operator`（預設）或 `viewer`。團隊裡的 viewer 不管怎麼設都只能看 |
 | `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD` | 選填：改用 Cloudflare Access 代替 Hibira 登入。填你的 team domain（`acme.cloudflareaccess.com`）和 Access 應用程式的 AUD tag。Access 放行的人都拿到 `ADMIN_ROLE` |

@@ -59,6 +59,12 @@ A finished chat room in your own Cloudflare account: open it as a page, or put i
    | `ALLOWED_ORIGINS` | Sites that may show the chat, for example `https://www.example.com`. `*` allows any |
    | `ALLOW_FILES` | `true` lets members send pictures and files |
 
+   On Cloudflare's form:
+
+   - If it asks you to connect GitHub first, it may not return to this template afterwards. Press the button above again.
+   - No field can be left blank. Keep `none` in the optional settings you don't use.
+   - Your browser may put a saved email and password into the fields. Clear them before you paste your own values.
+
 3. Copy the address of your new Worker, such as `https://hibira-chat.YOUR-SUBDOMAIN.workers.dev`, and add it to **Allowed origins** in the app’s settings in the Hibira console.
 4. Open that address with `/setup` at the end. It says what is missing, if anything, and shows the line for your site. The address itself is the chat.
 

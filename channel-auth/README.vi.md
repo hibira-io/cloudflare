@@ -38,9 +38,15 @@ Kết nối và tin nhắn vẫn được tính vào gói Hibira của bạn nh�
    | `CHANNELS` | Các kênh người dùng đã đăng nhập được vào. Mặc định `private-user-{id},presence-*` |
    | `USER_INFO` | Các claim mà thành viên khác thấy trong kênh presence. Mặc định `name,picture` |
    | `ALLOWED_ORIGINS` | Địa chỉ trang web của bạn, ví dụ `https://shop.example.com`. `*` cho phép tất cả |
-   | `PUBLISH` | Không bắt buộc: các kênh người dùng đã đăng nhập được gửi qua `/publish`, cách viết giống `CHANNELS`. Để trống là tắt |
+   | `PUBLISH` | Không bắt buộc: các kênh người dùng đã đăng nhập được gửi qua `/publish`, cách viết giống `CHANNELS`. `none` là tắt |
    | `PUBLISH_EVENTS` | Không bắt buộc: tên sự kiện được gửi, ví dụ `message,reaction`. Mặc định `*` |
    | `HIBIRA_APP_ID` | App ID của bạn, chỉ cần khi dùng `PUBLISH` |
+
+   Trên biểu mẫu của Cloudflare:
+
+   - Nếu được yêu cầu kết nối GitHub trước, sau đó bạn có thể không quay lại mẫu này. Hãy bấm lại nút ở trên.
+   - Không ô nào được để trống. Với các mục không bắt buộc mà bạn không dùng, giữ nguyên `none`.
+   - Trình duyệt có thể tự điền email và mật khẩu đã lưu vào các ô. Hãy xóa đi trước khi dán giá trị của bạn.
 
 3. Trỏ client đến Worker:
 
@@ -75,7 +81,7 @@ Kết nối và tin nhắn vẫn được tính vào gói Hibira của bạn nh�
 | Cloudflare Access | `https://TEAM.cloudflareaccess.com/cdn-cgi/access/certs` | `https://TEAM.cloudflareaccess.com` | Thẻ AUD của ứng dụng |
 | Máy chủ của riêng bạn | Địa chỉ JWKS của máy chủ, hoặc đặt secret `JWT_SECRET` cho token HS256 | | |
 
-Chấp nhận token RS256, ES256 và HS256, và bắt buộc có `exp`. Dự án Supabase vẫn dùng JWT secret cũ: để trống `JWKS_URL` và chạy `npx wrangler secret put JWT_SECRET`. Supabase lưu tên trong `user_metadata`, nên đặt `USER_INFO` là `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`.
+Chấp nhận token RS256, ES256 và HS256, và bắt buộc có `exp`. Dự án Supabase vẫn dùng JWT secret cũ: để `JWKS_URL` là `none` và chạy `npx wrangler secret put JWT_SECRET`. Supabase lưu tên trong `user_metadata`, nên đặt `USER_INFO` là `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`.
 
 Với Cloudflare Access, đặt Worker trên một route thuộc hostname được bảo vệ, ví dụ `admin.example.com/pusher/*`. Access tự gửi token trong header `Cf-Access-Jwt-Assertion`, nên client không cần `headersProvider`.
 

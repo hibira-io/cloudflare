@@ -34,18 +34,18 @@
     "ALLOW_GUESTS": "true",
     // Optional: your login provider's public keys (Clerk, Auth0, Supabase,
     // Firebase...). For a shared HS256 secret, set the JWT_SECRET secret.
-    "JWKS_URL": "",
-    "JWT_ISSUER": "",
-    "JWT_AUDIENCE": "",
+    "JWKS_URL": "none",
+    "JWT_ISSUER": "none",
+    "JWT_AUDIENCE": "none",
     // Who may delete any message and block people: user IDs, or claim:value.
-    "MODERATORS": "",
+    "MODERATORS": "none",
     // Rooms a page may open by name with data-room, for example product-*.
-    "PAGE_ROOMS": "",
+    "PAGE_ROOMS": "none",
     // Sites that may show the chat, comma-separated; * allows any.
     "ALLOWED_ORIGINS": "*",
-    // How many days messages are kept; empty keeps them for good. Rooms can
+    // How many days messages are kept; none keeps them for good. Rooms can
     // differ: "90,help=365,product-*=30".
-    "RETENTION_DAYS": "",
+    "RETENTION_DAYS": "none",
     // At most this many old messages are deleted an hour. Raise it on Workers
     // Paid when more than 12,000 messages a day come in.
     "PURGE_PER_HOUR": "500",

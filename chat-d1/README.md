@@ -50,7 +50,7 @@ A finished chat room in your own Cloudflare account: open it as a page, or put i
    | `CHAT_TITLE` | The name at the top, for example `Acme community` |
    | `ACCENT_COLOR` | Your brand color as `#rrggbb` |
    | `ROOMS` | The rooms, as `id=Name`: `general=Lobby,help=Questions` |
-   | `RETENTION_DAYS` | How many days messages are kept, for example `90`. Empty: for good. See [How long messages are kept](#how-long-messages-are-kept) |
+   | `RETENTION_DAYS` | How many days messages are kept, for example `90`. `none`: for good. See [How long messages are kept](#how-long-messages-are-kept) |
    | `ALLOW_GUESTS` | `true`: anyone may chat after entering a name. `read`: guests only read. `false`: members only |
    | `JWKS_URL` | Optional: your login provider’s public keys, so members chat as themselves. Addresses for Clerk, Auth0, Supabase, Firebase and Cloudflare Access are in [`channel-auth`](../channel-auth/README.md) |
    | `JWT_ISSUER`, `JWT_AUDIENCE` | Optional extra checks on the token |
@@ -60,6 +60,12 @@ A finished chat room in your own Cloudflare account: open it as a page, or put i
    | `PURGE_PER_HOUR` | At most this many old messages are deleted an hour; `500` suits the free plan |
    | `LIVE_TEXT` | `true` puts the text in the live event. See [Costs](#costs) |
    | `PRIVATE_CHATS` | `true` adds routes for one-to-one and group conversations |
+
+   On Cloudflare's form:
+
+   - If it asks you to connect GitHub first, it may not return to this template afterwards. Press the button above again.
+   - No field can be left blank. Keep `none` in the optional settings you don't use.
+   - Your browser may put a saved email and password into the fields. Clear them before you paste your own values.
 
 3. Copy the address of your new Worker, such as `https://hibira-chat-d1.YOUR-SUBDOMAIN.workers.dev`, and add it to **Allowed origins** in the app’s settings in the Hibira console.
 4. Open that address with `/setup` at the end. It says what is missing, if anything, and shows the line for your site. The address itself is the chat.

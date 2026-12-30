@@ -6,6 +6,7 @@
 // To let Hibira store the messages instead, see ../chat.
 
 import { createApp } from './app.js';
+import { settings as cleanSettings } from './auth.js';
 import { publishWaiting, tidy } from './outbox.js';
 import { purge } from './retention.js';
 import { createStore } from './store.js';
@@ -24,7 +25,8 @@ export default {
   ...app,
   // Every minute (triggers in wrangler.jsonc): events Hibira didn't get the
   // first time. Every hour: messages older than RETENTION_DAYS.
-  async scheduled(event, env) {
+  async scheduled(event, vars) {
+    const env = cleanSettings(vars);
     await publishWaiting(env.DB, readConfig(env));
     if (new Date(event.scheduledTime).getUTCMinutes() !== 0) return;
     await tidy(env.DB);

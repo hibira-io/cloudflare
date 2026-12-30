@@ -38,9 +38,15 @@
    | `CHANNELS` | 已登录用户可以加入的频道。默认 `private-user-{id},presence-*` |
    | `USER_INFO` | presence 频道中其他成员能看到的 token claim。默认 `name,picture` |
    | `ALLOWED_ORIGINS` | 你的网站地址，例如 `https://shop.example.com`。`*` 表示全部允许 |
-   | `PUBLISH` | 可选：登录用户可以通过 `/publish` 发送到哪些频道，规则写法同 `CHANNELS`。留空即关闭 |
+   | `PUBLISH` | 可选：登录用户可以通过 `/publish` 发送到哪些频道，规则写法同 `CHANNELS`。`none` 即关闭 |
    | `PUBLISH_EVENTS` | 可选：可以发送的事件名称，例如 `message,reaction`。默认 `*` |
    | `HIBIRA_APP_ID` | 你的 app ID，设置了 `PUBLISH` 才需要 |
+
+   填写 Cloudflare 表单时：
+
+   - 如果它要你先连接 GitHub，连好之后不一定会回到这个模板，再点一次上方的按钮就行。
+   - 每个字段都不能留空。用不到的可选设置，保留 `none` 即可。
+   - 浏览器可能会自动填入保存过的邮箱和密码，粘贴你的设置前请先清掉。
 
 3. 让客户端指向这个 Worker：
 
@@ -75,7 +81,7 @@
 | Cloudflare Access | `https://TEAM.cloudflareaccess.com/cdn-cgi/access/certs` | `https://TEAM.cloudflareaccess.com` | 应用的 AUD 标签 |
 | 你自己的服务器 | 它的 JWKS 地址，或设置 `JWT_SECRET` secret 使用 HS256 token | | |
 
-支持 RS256、ES256 和 HS256 token，且 token 必须带 `exp`。仍在使用旧版 JWT secret 的 Supabase 项目：`JWKS_URL` 留空，改为运行 `npx wrangler secret put JWT_SECRET`。Supabase 把名字放在 `user_metadata` 下，所以 `USER_INFO` 要设为 `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`。
+支持 RS256、ES256 和 HS256 token，且 token 必须带 `exp`。仍在使用旧版 JWT secret 的 Supabase 项目：`JWKS_URL` 保留 `none`，改为运行 `npx wrangler secret put JWT_SECRET`。Supabase 把名字放在 `user_metadata` 下，所以 `USER_INFO` 要设为 `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`。
 
 使用 Cloudflare Access 时，把 Worker 挂在受保护主机名下的路由上，例如 `admin.example.com/pusher/*`。Access 会自动在 `Cf-Access-Jwt-Assertion` header 中带上 token，客户端无需设置 `headersProvider`。
 

@@ -38,9 +38,15 @@
    | `CHANNELS` | ログイン中のユーザーが参加できるチャンネル。既定は `private-user-{id},presence-*` |
    | `USER_INFO` | プレゼンスチャンネルで他のメンバーに見えるクレーム。既定は `name,picture` |
    | `ALLOWED_ORIGINS` | サイトのアドレス。例：`https://shop.example.com`。`*` はすべて許可 |
-   | `PUBLISH` | 任意：ログインユーザーが `/publish` で送信できるチャンネル。書き方は `CHANNELS` と同じ。空欄ならオフ |
+   | `PUBLISH` | 任意：ログインユーザーが `/publish` で送信できるチャンネル。書き方は `CHANNELS` と同じ。`none` ならオフ |
    | `PUBLISH_EVENTS` | 任意：送信できるイベント名。例：`message,reaction`。既定は `*` |
    | `HIBIRA_APP_ID` | アプリ ID。`PUBLISH` を使うときだけ必要 |
+
+   Cloudflare のフォームでは：
+
+   - 先に GitHub の接続を求められた場合、接続後にこのテンプレートへ戻らないことがあります。上のボタンをもう一度押してください。
+   - 空欄のままにできる項目はありません。使わない任意の設定は `none` のままにします。
+   - 保存済みのメールアドレスとパスワードをブラウザが自動入力することがあります。消してから自分の値を貼り付けてください。
 
 3. クライアントをこの Worker に向けます。
 
@@ -75,7 +81,7 @@
 | Cloudflare Access | `https://TEAM.cloudflareaccess.com/cdn-cgi/access/certs` | `https://TEAM.cloudflareaccess.com` | アプリケーションの AUD タグ |
 | 自前のサーバー | その JWKS のアドレス。HS256 トークンなら `JWT_SECRET` シークレットを設定 | | |
 
-RS256、ES256、HS256 のトークンを受け付け、`exp` は必須です。従来の JWT シークレットを使っている Supabase プロジェクトは、`JWKS_URL` を空にして `npx wrangler secret put JWT_SECRET` を実行してください。Supabase は名前を `user_metadata` の下に持つので、`USER_INFO` は `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url` にします。
+RS256、ES256、HS256 のトークンを受け付け、`exp` は必須です。従来の JWT シークレットを使っている Supabase プロジェクトは、`JWKS_URL` を `none` のままにして `npx wrangler secret put JWT_SECRET` を実行してください。Supabase は名前を `user_metadata` の下に持つので、`USER_INFO` は `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url` にします。
 
 Cloudflare Access を使う場合は、`admin.example.com/pusher/*` のように保護されたホスト名の下のルートに Worker を置きます。Access が `Cf-Access-Jwt-Assertion` ヘッダーでトークンを送るので、クライアントに `headersProvider` は不要です。
 

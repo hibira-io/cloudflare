@@ -38,9 +38,15 @@
    | `CHANNELS` | ช่องที่ผู้ใช้ที่ล็อกอินเข้าร่วมได้ ค่าเริ่มต้น `private-user-{id},presence-*` |
    | `USER_INFO` | claim ที่สมาชิกคนอื่นเห็นในช่อง presence ค่าเริ่มต้น `name,picture` |
    | `ALLOWED_ORIGINS` | ที่อยู่เว็บไซต์ของคุณ เช่น `https://shop.example.com` ส่วน `*` คืออนุญาตทั้งหมด |
-   | `PUBLISH` | ไม่บังคับ: ช่องที่ผู้ใช้ที่ล็อกอินแล้วส่งผ่าน `/publish` ได้ เขียนกฎแบบเดียวกับ `CHANNELS` ปล่อยว่างคือปิด |
+   | `PUBLISH` | ไม่บังคับ: ช่องที่ผู้ใช้ที่ล็อกอินแล้วส่งผ่าน `/publish` ได้ เขียนกฎแบบเดียวกับ `CHANNELS` `none` คือปิด |
    | `PUBLISH_EVENTS` | ไม่บังคับ: ชื่ออีเวนต์ที่ส่งได้ เช่น `message,reaction` ค่าเริ่มต้น `*` |
    | `HIBIRA_APP_ID` | app ID ของคุณ ใช้เฉพาะเมื่อตั้ง `PUBLISH` |
+
+   ในฟอร์มของ Cloudflare:
+
+   - ถ้าระบบให้เชื่อมต่อ GitHub ก่อน หลังเชื่อมต่อแล้วอาจไม่กลับมาที่เทมเพลตนี้ ให้กดปุ่มด้านบนอีกครั้ง
+   - เว้นช่องไหนว่างไม่ได้เลย การตั้งค่าที่ไม่บังคับและไม่ได้ใช้ ให้คง `none` ไว้
+   - เบราว์เซอร์อาจเติมอีเมลและรหัสผ่านที่บันทึกไว้ลงในช่อง ให้ลบออกก่อนวางค่าของคุณ
 
 3. ตั้งให้ไคลเอนต์ชี้มาที่ Worker นี้:
 
@@ -75,7 +81,7 @@
 | Cloudflare Access | `https://TEAM.cloudflareaccess.com/cdn-cgi/access/certs` | `https://TEAM.cloudflareaccess.com` | แท็ก AUD ของแอปพลิเคชัน |
 | เซิร์ฟเวอร์ของคุณเอง | ที่อยู่ JWKS ของเซิร์ฟเวอร์ หรือตั้ง secret `JWT_SECRET` สำหรับโทเค็น HS256 | | |
 
-รองรับโทเค็น RS256, ES256 และ HS256 และต้องมี `exp` โปรเจกต์ Supabase ที่ยังใช้ JWT secret แบบเดิม ให้เว้น `JWKS_URL` ว่างไว้และรัน `npx wrangler secret put JWT_SECRET` Supabase เก็บชื่อไว้ใต้ `user_metadata` จึงควรตั้ง `USER_INFO` เป็น `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`
+รองรับโทเค็น RS256, ES256 และ HS256 และต้องมี `exp` โปรเจกต์ Supabase ที่ยังใช้ JWT secret แบบเดิม ให้ตั้ง `JWKS_URL` เป็น `none`และรัน `npx wrangler secret put JWT_SECRET` Supabase เก็บชื่อไว้ใต้ `user_metadata` จึงควรตั้ง `USER_INFO` เป็น `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`
 
 หากใช้ Cloudflare Access ให้วาง Worker บน route ใต้โฮสต์เนมที่ป้องกันไว้ เช่น `admin.example.com/pusher/*` Access จะส่งโทเค็นใน header `Cf-Access-Jwt-Assertion` ให้เอง ไคลเอนต์จึงไม่ต้องตั้ง `headersProvider`
 

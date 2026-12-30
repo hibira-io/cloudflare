@@ -15,12 +15,13 @@
 
 import { handlePublish } from './publish.js';
 import { statusPage } from './page.js';
-import { CHANNEL_CHARS, channelSafe, claim, cors, escape, hmac, identify, isOn, json, list, originAllowed, pickInfo, readForm, text } from './auth.js';
+import { CHANNEL_CHARS, channelSafe, claim, cors, escape, hmac, identify, isOn, json, list, originAllowed, pickInfo, readForm, settings, text } from './auth.js';
 
 export { hmac, verifyJwt, channelSafe, clearJwksCache } from './auth.js';
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, vars) {
+    const env = settings(vars);
     const config = readConfig(env);
     const headers = cors(request, config);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });

@@ -1,5 +1,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import worker, { hmac, clearJwksCache } from '../src/index.js';
 
 const enc = new TextEncoder();
@@ -316,4 +317,20 @@ test('the Worker address shows a branded setup page in the visitor language', as
   assert.match(zh, /HIBIRA_APP_ID/);
   assert.match(zh, /README\.zh-TW\.md/);
   assert.match(await (await get(jwksEnv, 'ja-JP')).text(), /lang="ja"/);
+});
+
+test('an optional setting left at none is off', async () => {
+  const off = { HIBIRA_KEY: KEY, HIBIRA_SECRET: SECRET, JWKS_URL: 'none', JWT_ISSUER: 'none', JWT_AUDIENCE: 'none', PUBLISH: 'none', HIBIRA_APP_ID: 'none' };
+  const get = (env) => worker.fetch(new Request('https://auth.example.com/'), env);
+  const todo = await get(off);
+  assert.equal(todo.status, 500);
+  assert.match(await todo.text(), /JWKS_URL<\/code><\/td><td><span class="pill missing"/);
+  const ready = await get({ ...off, ALLOW_GUESTS: 'true' });
+  assert.equal(ready.status, 200);
+  assert.doesNotMatch(await ready.text(), /\/publish</);
+});
+
+test('Cloudflare\'s form: only what everyone fills in starts empty, the rest says none', () => {
+  const vars = [...readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8').matchAll(/"([A-Z_]+)": "(.*?)"/g)];
+  assert.deepEqual(vars.filter(([, , value]) => !value).map(([, name]) => name), ['HIBIRA_KEY']);
 });

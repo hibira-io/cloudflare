@@ -12,11 +12,11 @@
     // HIBIRA_SECRET secret: npx wrangler secret put HIBIRA_SECRET
     "HIBIRA_KEY": "",
     // Your login provider's public keys (Clerk, Auth0, Supabase, Firebase...).
-    // For a shared HS256 secret, leave this empty and set the JWT_SECRET secret.
-    "JWKS_URL": "",
+    // For a shared HS256 secret, leave this as none and set the JWT_SECRET secret.
+    "JWKS_URL": "none",
     // Optional: the iss and aud your tokens must carry.
-    "JWT_ISSUER": "",
-    "JWT_AUDIENCE": "",
+    "JWT_ISSUER": "none",
+    "JWT_AUDIENCE": "none",
     // Channels a signed-in user may join. {id} is the user's ID, {claim} any
     // token claim (dots for nested ones), * matches anything.
     "CHANNELS": "private-user-{id},presence-*",
@@ -25,11 +25,11 @@
     // Sites that may call this Worker, comma-separated; * allows any.
     "ALLOWED_ORIGINS": "*",
     // Optional: lets signed-in visitors send events through POST /publish.
-    // Channels they may send to, same rules as CHANNELS; empty turns it off.
-    "PUBLISH": "",
+    // Channels they may send to, same rules as CHANNELS; none turns it off.
+    "PUBLISH": "none",
     // Event names they may send, comma-separated; * matches anything.
     "PUBLISH_EVENTS": "*",
     // Your Hibira app ID, needed only for PUBLISH.
-    "HIBIRA_APP_ID": ""
+    "HIBIRA_APP_ID": "none"
   }
 }
