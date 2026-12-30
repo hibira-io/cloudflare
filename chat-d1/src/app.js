@@ -10,7 +10,7 @@
 // (https://github.com/hibira-io/chat-ui/tree/main/spec), so other clients can
 // use them too.
 
-import { cors, hmac, isOn, json, readForm } from './auth.js';
+import { cors, hmac, isOn, json, readForm, settings as cleanSettings } from './auth.js';
 import { hibira, originAllowed as mayConnect, publish } from './hibira.js';
 import { chatPage } from './html.js';
 import { statusPage } from './page.js';
@@ -34,7 +34,8 @@ export const invalid = (message, reason) => new ChatError(400, 'invalid', messag
 
 export function createApp({ template, createStore, settings }) {
   return {
-    async fetch(request, env, ctx) {
+    async fetch(request, vars, ctx) {
+      const env = cleanSettings(vars);
       const config = readConfig(env);
       const store = createStore(config, env, ctx);
       const url = new URL(request.url);

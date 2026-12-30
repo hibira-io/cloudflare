@@ -203,3 +203,16 @@ test('the page loads only files that are there', () => {
   const installed = new URL('../node_modules/pusher-js/dist/web/pusher.min.js', import.meta.url);
   if (existsSync(installed)) assert.ok(vendored === readFileSync(installed, 'utf8'), 'run npm run vendor');
 });
+
+test('an optional setting left at none is off', async () => {
+  const off = { JWT_SECRET: undefined, JWKS_URL: 'none', JWT_ISSUER: 'none', JWT_AUDIENCE: 'none', MODERATORS: 'none', PAGE_ROOMS: 'none', RETENTION_DAYS: 'none' };
+  const { call } = app();
+  const { body } = await call('GET', '/setup', { env: off });
+  for (const name of ['JWKS_URL', 'MODERATORS', 'PAGE_ROOMS']) assert.match(body, new RegExp(`${name}</code></td><td><span class="pill optional"`), name);
+  assert.match((await call('GET', '/setup', { env: { ...off, ALLOW_GUESTS: 'false' } })).body, /JWKS_URL<\/code><\/td><td><span class="pill missing"/);
+});
+
+test('Cloudflare\'s form: only what everyone fills in starts empty, the rest says none', () => {
+  const vars = [...readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8').matchAll(/"([A-Z_]+)": "(.*?)"/g)];
+  assert.deepEqual(vars.filter(([, , value]) => !value).map(([, name]) => name), ['HIBIRA_APP_ID', 'HIBIRA_KEY']);
+});

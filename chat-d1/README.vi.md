@@ -50,7 +50,7 @@ Một phòng chat hoàn chỉnh trong tài khoản Cloudflare của bạn: mở 
    | `CHAT_TITLE` | Tên ở đầu trang, ví dụ `Cộng đồng Acme` |
    | `ACCENT_COLOR` | Màu thương hiệu dạng `#rrggbb` |
    | `ROOMS` | Các phòng, dạng `id=Tên`: `general=Sảnh,help=Hỏi đáp` |
-   | `RETENTION_DAYS` | Lưu tin nhắn bao nhiêu ngày, ví dụ `90`. Để trống: lưu mãi. Xem [Lưu tin nhắn bao lâu](#lưu-tin-nhắn-bao-lâu) |
+   | `RETENTION_DAYS` | Lưu tin nhắn bao nhiêu ngày, ví dụ `90`. `none`: lưu mãi. Xem [Lưu tin nhắn bao lâu](#lưu-tin-nhắn-bao-lâu) |
    | `ALLOW_GUESTS` | `true`: ai nhập tên cũng chat được. `read`: khách chỉ đọc. `false`: chỉ thành viên |
    | `JWKS_URL` | Không bắt buộc: khóa công khai của dịch vụ đăng nhập, để thành viên chat bằng chính mình. Địa chỉ cho Clerk, Auth0, Supabase, Firebase và Cloudflare Access có trong [`channel-auth`](../channel-auth/README.vi.md) |
    | `JWT_ISSUER`, `JWT_AUDIENCE` | Không bắt buộc: kiểm tra thêm token |
@@ -60,6 +60,12 @@ Một phòng chat hoàn chỉnh trong tài khoản Cloudflare của bạn: mở 
    | `PURGE_PER_HOUR` | Số tin cũ tối đa bị xóa mỗi giờ; `500` hợp với gói miễn phí |
    | `LIVE_TEXT` | `true`: đưa nội dung vào sự kiện trực tiếp. Xem [Chi phí](#chi-phí) |
    | `PRIVATE_CHATS` | `true`: bật API cho trò chuyện riêng và nhóm |
+
+   Trên biểu mẫu của Cloudflare:
+
+   - Nếu được yêu cầu kết nối GitHub trước, sau đó bạn có thể không quay lại mẫu này. Hãy bấm lại nút ở trên.
+   - Không ô nào được để trống. Với các mục không bắt buộc mà bạn không dùng, giữ nguyên `none`.
+   - Trình duyệt có thể tự điền email và mật khẩu đã lưu vào các ô. Hãy xóa đi trước khi dán giá trị của bạn.
 
 3. Sao chép địa chỉ Worker mới, ví dụ `https://hibira-chat-d1.YOUR-SUBDOMAIN.workers.dev`, rồi thêm vào **Origin được phép** trong cài đặt ứng dụng trên bảng điều khiển Hibira.
 4. Mở địa chỉ đó với `/setup` ở cuối. Trang cho biết còn thiếu gì và hiện dòng mã để dán vào trang web. Bản thân địa chỉ chính là phòng chat.

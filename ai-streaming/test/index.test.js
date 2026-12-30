@@ -1,5 +1,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createHash, createHmac } from 'node:crypto';
 import { MockLanguageModelV4 } from 'ai/test';
 import { simulateReadableStream } from 'ai';
@@ -174,4 +175,15 @@ test('the Worker address shows the setup page', async () => {
   const html = await res.text();
   assert.match(html, /Chưa cài đặt xong/);
   assert.match(html, /HIBIRA_APP_ID/);
+});
+
+test('an optional setting left at none is off', async () => {
+  const off = { HIBIRA_APP_ID: '42', HIBIRA_KEY: 'k', HIBIRA_SECRET: 's', JWKS_URL: 'none', JWT_ISSUER: 'none', JWT_AUDIENCE: 'none' };
+  const res = await worker.fetch(new Request('https://ai.example.com/'), off);
+  assert.match(await res.text(), /JWKS_URL<\/code><\/td><td><span class="pill missing"/);
+});
+
+test('Cloudflare\'s form: only what everyone fills in starts empty, the rest says none', () => {
+  const vars = [...readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8').matchAll(/"([A-Z_]+)": "(.*?)"/g)];
+  assert.deepEqual(vars.filter(([, , value]) => !value).map(([, name]) => name), ['HIBIRA_APP_ID', 'HIBIRA_KEY']);
 });

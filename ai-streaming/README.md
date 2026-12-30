@@ -63,6 +63,12 @@ settings).
    | `SYSTEM_PROMPT` | What the assistant is told before every chat |
    | `ALLOWED_ORIGINS` | Your site's address, for example `https://shop.example.com` |
 
+   On Cloudflare's form:
+
+   - If it asks you to connect GitHub first, it may not return to this template afterwards. Press the button above again.
+   - No field can be left blank. Keep `none` in the optional settings you don't use.
+   - Your browser may put a saved email and password into the fields. Clear them before you paste your own values.
+
 3. In your page:
 
    ```tsx

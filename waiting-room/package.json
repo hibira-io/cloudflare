@@ -33,25 +33,25 @@
         "description": "Paths that load without a pass even under the protected ones, such as styles and images."
       },
       "ORIGIN": {
-        "description": "Leave empty when the Worker runs on a route in front of your site. Set it, for example `https://shop.example.com`, to try the Worker on its workers.dev URL."
+        "description": "Keep `none` when the Worker runs on a route in front of your site. Set it, for example `https://shop.example.com`, to try the Worker on its workers.dev URL."
       },
       "HIBIRA_LANG": {
-        "description": "The waiting page's language (`en`, `zh-TW`, `ja`, ...). Empty follows the visitor's browser."
+        "description": "The waiting page's language (`en`, `zh-TW`, `ja`, ...). `none` follows the visitor's browser."
       },
       "FAIL_OPEN": {
         "description": "`true` lets visitors through if the waiting page can't be reached, instead of holding them."
       },
       "ADMIN_PATH": {
-        "description": "Optional: serve the room's live control panel here, for example `/hibira-admin`. Staff sign in with their hibira.io account. Empty turns it off."
+        "description": "Optional: serve the room's live control panel here, for example `/hibira-admin`. Staff sign in with their hibira.io account. `none` turns it off."
       },
       "HIBIRA_APP_ID": {
-        "description": "Your app ID, from the app page. Needed for the control panel."
+        "description": "Your app ID, from the app page. Needed for the control panel; otherwise keep `none`."
       },
       "ADMIN_ROLE": {
         "description": "`operator` (default) or `viewer`, who only looks. A viewer on your hibira.io team only looks either way."
       },
       "ACCESS_TEAM_DOMAIN": {
-        "description": "Optional: lock the control panel with Cloudflare Access instead of Hibira sign-in. Your team domain, for example `acme.cloudflareaccess.com`."
+        "description": "Optional (`none` if unused): lock the control panel with Cloudflare Access instead of Hibira sign-in. Your team domain, for example `acme.cloudflareaccess.com`."
       },
       "ACCESS_AUD": {
         "description": "With `ACCESS_TEAM_DOMAIN`: your Access application's AUD tag."

@@ -50,9 +50,15 @@ Your connections and messages count against your Hibira plan as usual.
    | `CHANNELS` | Channels a signed-in user may join. Default `private-user-{id},presence-*` |
    | `USER_INFO` | Token claims other members see in presence channels. Default `name,picture` |
    | `ALLOWED_ORIGINS` | Your site's address, for example `https://shop.example.com`. `*` allows any |
-   | `PUBLISH` | Optional: channels a signed-in user may send to through `/publish`, same rules as `CHANNELS`. Empty keeps it off |
+   | `PUBLISH` | Optional: channels a signed-in user may send to through `/publish`, same rules as `CHANNELS`. `none` keeps it off |
    | `PUBLISH_EVENTS` | Optional: event names they may send, for example `message,reaction`. Default `*` |
    | `HIBIRA_APP_ID` | Your app ID, needed only with `PUBLISH` |
+
+   On Cloudflare's form:
+
+   - If it asks you to connect GitHub first, it may not return to this template afterwards. Press the button above again.
+   - No field can be left blank. Keep `none` in the optional settings you don't use.
+   - Your browser may put a saved email and password into the fields. Clear them before you paste your own values.
 
 3. Point your client at the Worker:
 
@@ -91,7 +97,7 @@ Your connections and messages count against your Hibira plan as usual.
 | Your own server | Its JWKS address, or set the `JWT_SECRET` secret for HS256 tokens | | |
 
 RS256, ES256 and HS256 tokens are accepted, and `exp` is required. Supabase
-projects that still use the legacy JWT secret: leave `JWKS_URL` empty and
+projects that still use the legacy JWT secret: leave `JWKS_URL` as `none` and
 `npx wrangler secret put JWT_SECRET`. Supabase keeps the name under
 `user_metadata`, so set `USER_INFO` to `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`.
 

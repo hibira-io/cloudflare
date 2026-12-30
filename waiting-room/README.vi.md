@@ -33,9 +33,15 @@ Một Worker sẵn sàng triển khai, đặt phòng chờ [Hibira](https://hibi
    | `HIBIRA_ROOM` | Tên phòng, mặc định `presale` |
    | `PROTECT_PATHS` | Các đường dẫn cần pass, phân tách bằng dấu phẩy, `*` khớp mọi thứ. Mặc định `/drop,/drop/*` |
    | `SKIP_PATHS` | Các đường dẫn tải được không cần pass, như style và hình ảnh |
-   | `ORIGIN` | Để trống khi dùng route (bước 3). Điền khi muốn thử Worker trên URL `workers.dev` |
-   | `HIBIRA_LANG` | Ngôn ngữ trang chờ, ví dụ `ja`. Để trống thì theo trình duyệt |
+   | `ORIGIN` | Giữ `none` khi dùng route (bước 3). Điền khi muốn thử Worker trên URL `workers.dev` |
+   | `HIBIRA_LANG` | Ngôn ngữ trang chờ, ví dụ `ja`. `none` thì theo trình duyệt |
    | `FAIL_OPEN` | `true` cho khách vào nếu không truy cập được trang chờ |
+
+   Trên biểu mẫu của Cloudflare:
+
+   - Nếu được yêu cầu kết nối GitHub trước, sau đó bạn có thể không quay lại mẫu này. Hãy bấm lại nút ở trên.
+   - Không ô nào được để trống. Với các mục không bắt buộc mà bạn không dùng, giữ nguyên `none`.
+   - Trình duyệt có thể tự điền email và mật khẩu đã lưu vào các ô. Hãy xóa đi trước khi dán giá trị của bạn.
 
 3. Đặt Worker trước trang web: trong **Settings → Domains & Routes** của Worker, thêm route như `shop.example.com/drop*` trên zone của bạn. Chỉ yêu cầu trên route đó chạy Worker, nên phần còn lại của trang web không tốn thêm chi phí.
 
@@ -67,7 +73,7 @@ Ai vào được: chủ sở hữu ứng dụng và các thành viên trong nhó
 
 | Cài đặt | Cần nhập |
 | --- | --- |
-| `ADMIN_PATH` | Đường dẫn của bảng, ví dụ `/hibira-admin`. Để trống là tắt |
+| `ADMIN_PATH` | Đường dẫn của bảng, ví dụ `/hibira-admin`. `none` là tắt |
 | `HIBIRA_APP_ID` | App ID của bạn, trên trang ứng dụng |
 | `ADMIN_ROLE` | `operator` (mặc định) hoặc `viewer`. Thành viên nhóm là viewer thì luôn chỉ được xem |
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | Tùy chọn: dùng Cloudflare Access thay cho đăng nhập Hibira. Team domain của bạn (`acme.cloudflareaccess.com`) và AUD tag của ứng dụng Access. Ai được Access cho qua đều nhận `ADMIN_ROLE` |

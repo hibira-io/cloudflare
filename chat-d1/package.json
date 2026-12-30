@@ -38,19 +38,19 @@
         "description": "`true`: anyone may chat after entering a name. `read`: guests only read. `false`: people with a login token only."
       },
       "JWKS_URL": {
-        "description": "Optional: your login provider's public keys, for example `https://YOUR-APP.clerk.accounts.dev/.well-known/jwks.json`, so people chat as themselves. See the README for Auth0, Supabase and Firebase."
+        "description": "Optional (`none` if unused): your login provider's public keys, for example `https://YOUR-APP.clerk.accounts.dev/.well-known/jwks.json`, so people chat as themselves. See the README for Auth0, Supabase and Firebase."
       },
       "JWT_ISSUER": {
-        "description": "Optional: the `iss` your tokens must carry. Recommended with `JWKS_URL`."
+        "description": "Optional (`none` if unused): the `iss` your tokens must carry. Recommended with `JWKS_URL`."
       },
       "JWT_AUDIENCE": {
-        "description": "Optional: the `aud` your tokens must carry (Auth0 API identifier, Firebase project ID, `authenticated` for Supabase)."
+        "description": "Optional (`none` if unused): the `aud` your tokens must carry (Auth0 API identifier, Firebase project ID, `authenticated` for Supabase)."
       },
       "MODERATORS": {
-        "description": "Optional: who may delete any message and block people. User IDs from the login token, or `claim:value` such as `role:moderator`, comma-separated."
+        "description": "Optional (`none` if unused): who may delete any message and block people. User IDs from the login token, or `claim:value` such as `role:moderator`, comma-separated."
       },
       "PAGE_ROOMS": {
-        "description": "Optional: rooms a page may open by its own name with `data-room`, for example `product-*` for one room per product."
+        "description": "Optional (`none` if unused): rooms a page may open by its own name with `data-room`, for example `product-*` for one room per product."
       },
       "ALLOWED_ORIGINS": {
         "description": "Sites that may show the chat, comma-separated, for example `https://www.example.com`. `*` allows any."
@@ -59,7 +59,7 @@
         "description": "Your own D1 database for the messages. Leave the suggested name or pick one."
       },
       "RETENTION_DAYS": {
-        "description": "How many days messages are kept, for example `90`. Empty keeps them for good. Rooms can differ: `90,help=365,product-*=30`. You can change it later."
+        "description": "How many days messages are kept, for example `90`. `none` keeps them for good. Rooms can differ: `90,help=365,product-*=30`. You can change it later."
       },
       "PURGE_PER_HOUR": {
         "description": "At most this many old messages are deleted an hour. `500` suits the free plan."

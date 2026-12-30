@@ -11,10 +11,12 @@
 // room's live control panel there (src/admin.js).
 import { protect } from '@hibira-io/waiting-room/server';
 import { handleAdmin, isAdminPath, readAdmin } from './admin.js';
+import { settings } from './auth.js';
 import { statusPage } from './page.js';
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, vars) {
+    const env = settings(vars);
     const config = readConfig(env);
     if (!config.ok) return setupPage(request, env);
 

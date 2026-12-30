@@ -47,9 +47,15 @@ your origin.
    | `HIBIRA_ROOM` | The room's name, `presale` by default |
    | `PROTECT_PATHS` | Paths that need a pass, comma-separated, `*` matches anything. Default `/drop,/drop/*` |
    | `SKIP_PATHS` | Paths that load without a pass, such as styles and images |
-   | `ORIGIN` | Leave empty for a route (step 3). Set it to try the Worker on its `workers.dev` URL |
-   | `HIBIRA_LANG` | The waiting page's language, for example `ja`. Empty follows the browser |
+   | `ORIGIN` | Keep `none` for a route (step 3). Set it to try the Worker on its `workers.dev` URL |
+   | `HIBIRA_LANG` | The waiting page's language, for example `ja`. `none` follows the browser |
    | `FAIL_OPEN` | `true` lets visitors through if the waiting page can't be reached |
+
+   On Cloudflare's form:
+
+   - If it asks you to connect GitHub first, it may not return to this template afterwards. Press the button above again.
+   - No field can be left blank. Keep `none` in the optional settings you don't use.
+   - Your browser may put a saved email and password into the fields. Clear them before you paste your own values.
 
 3. Put the Worker in front of your site: in the Worker's **Settings →
    Domains & Routes**, add a route such as `shop.example.com/drop*` on your
@@ -98,7 +104,7 @@ the member's email.
 
 | Setting | What to enter |
 | --- | --- |
-| `ADMIN_PATH` | Where the panel lives, for example `/hibira-admin`. Empty turns it off |
+| `ADMIN_PATH` | Where the panel lives, for example `/hibira-admin`. `none` turns it off |
 | `HIBIRA_APP_ID` | Your app ID, from the app page |
 | `ADMIN_ROLE` | `operator` (default) or `viewer`. A viewer team member stays a viewer either way |
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | Optional: use Cloudflare Access instead of Hibira sign-in. Your team domain (`acme.cloudflareaccess.com`) and the Access application's AUD tag. Everyone Access lets in gets `ADMIN_ROLE` |

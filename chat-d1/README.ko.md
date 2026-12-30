@@ -50,7 +50,7 @@
    | `CHAT_TITLE` | 맨 위에 표시할 이름. 예: `Acme 커뮤니티` |
    | `ACCENT_COLOR` | 브랜드 색상(`#rrggbb`) |
    | `ROOMS` | 채팅방을 `id=이름`으로: `general=로비,help=질문` |
-   | `RETENTION_DAYS` | 메시지를 보관할 일수. 예: `90`. 비워 두면 계속 보관합니다. [메시지 보관 기간](#메시지-보관-기간) 참고 |
+   | `RETENTION_DAYS` | 메시지를 보관할 일수. 예: `90`. `none`이면 계속 보관합니다. [메시지 보관 기간](#메시지-보관-기간) 참고 |
    | `ALLOW_GUESTS` | `true`: 이름만 입력하면 누구나 참여. `read`: 손님은 읽기만. `false`: 회원만 |
    | `JWKS_URL` | 선택: 로그인 서비스의 공개 키. 회원이 본인으로 참여합니다. Clerk, Auth0, Supabase, Firebase, Cloudflare Access 주소는 [`channel-auth`](../channel-auth/README.ko.md) 참고 |
    | `JWT_ISSUER`, `JWT_AUDIENCE` | 선택: 토큰 추가 확인 |
@@ -60,6 +60,12 @@
    | `PURGE_PER_HOUR` | 한 시간에 삭제할 오래된 메시지의 최대 개수. 무료 요금제는 `500`이 적당 |
    | `LIVE_TEXT` | `true`: 내용을 실시간 알림에 함께 담음. [비용](#비용) 참고 |
    | `PRIVATE_CHATS` | `true`: 일대일 및 그룹 대화 API 사용 |
+
+   Cloudflare 양식에서:
+
+   - 먼저 GitHub 연결을 요청하면, 연결한 뒤 이 템플릿으로 돌아오지 않을 수 있습니다. 위의 버튼을 다시 누르세요.
+   - 비워 둘 수 있는 항목은 없습니다. 쓰지 않는 선택 설정은 `none` 그대로 두세요.
+   - 브라우저가 저장된 이메일과 비밀번호를 자동으로 채울 수 있습니다. 지운 다음 내 값을 붙여 넣으세요.
 
 3. 새 Worker의 주소(예: `https://hibira-chat-d1.YOUR-SUBDOMAIN.workers.dev`)를 복사해 Hibira 콘솔의 앱 설정에서 **허용 오리진**에 추가합니다.
 4. 그 주소 끝에 `/setup`을 붙여 엽니다. 빠진 설정이 있으면 알려 주고, 사이트에 붙일 한 줄도 보여 줍니다. 주소 자체가 채팅방입니다.

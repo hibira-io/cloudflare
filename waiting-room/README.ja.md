@@ -33,9 +33,15 @@
    | `HIBIRA_ROOM` | ルーム名。既定は `presale` |
    | `PROTECT_PATHS` | パスが必要なパス。カンマ区切り、`*` は任意に一致。既定は `/drop,/drop/*` |
    | `SKIP_PATHS` | パスなしで読み込めるパス（スタイルや画像など） |
-   | `ORIGIN` | ルート（手順 3）で使う場合は空のまま。`workers.dev` の URL で試すときに設定 |
-   | `HIBIRA_LANG` | 待機ページの言語（例：`ja`）。空ならブラウザに合わせます |
+   | `ORIGIN` | ルート（手順 3）で使う場合は `none` のまま。`workers.dev` の URL で試すときに設定 |
+   | `HIBIRA_LANG` | 待機ページの言語（例：`ja`）。`none` ならブラウザに合わせます |
    | `FAIL_OPEN` | `true` にすると、待機ページに届かないときは訪問者を通します |
+
+   Cloudflare のフォームでは：
+
+   - 先に GitHub の接続を求められた場合、接続後にこのテンプレートへ戻らないことがあります。上のボタンをもう一度押してください。
+   - 空欄のままにできる項目はありません。使わない任意の設定は `none` のままにします。
+   - 保存済みのメールアドレスとパスワードをブラウザが自動入力することがあります。消してから自分の値を貼り付けてください。
 
 3. Worker をサイトの前に置きます。Worker の **Settings → Domains & Routes** で、ゾーンに `shop.example.com/drop*` のようなルートを追加します。そのルートのリクエストだけが Worker を通るので、サイトの他の部分に追加費用はかかりません。
 
@@ -67,7 +73,7 @@ Worker は自分のドメインで待合室のライブ操作パネルも提供�
 
 | 設定 | 入力する内容 |
 | --- | --- |
-| `ADMIN_PATH` | パネルのパス。例：`/hibira-admin`。空にすると無効 |
+| `ADMIN_PATH` | パネルのパス。例：`/hibira-admin`。`none` で無効 |
 | `HIBIRA_APP_ID` | アプリページにあるアプリ ID |
 | `ADMIN_ROLE` | `operator`（既定）または `viewer`。チームの viewer はどちらでも閲覧のみ |
 | `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD` | 任意：Hibira サインインの代わりに Cloudflare Access を使います。チームドメイン（`acme.cloudflareaccess.com`）と Access アプリケーションの AUD タグ。Access が通した人は全員 `ADMIN_ROLE` になります |

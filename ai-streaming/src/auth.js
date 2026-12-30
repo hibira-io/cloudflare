@@ -167,6 +167,12 @@ export function list(v) {
   return String(v).split(',').map((s) => s.trim()).filter(Boolean);
 }
 
+// Cloudflare's deploy form can't be sent with an empty field, so an optional
+// setting that is off says `none`. The Worker reads that as empty.
+export function settings(env) {
+  return Object.fromEntries(Object.entries(env).map(([k, v]) => [k, typeof v === 'string' && v.trim().toLowerCase() === 'none' ? '' : v]));
+}
+
 export function isOn(v) {
   return ['1', 'true', 'yes', 'on'].includes(String(v ?? '').trim().toLowerCase());
 }

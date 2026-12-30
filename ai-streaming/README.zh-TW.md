@@ -46,6 +46,12 @@ AI 聊天的後端，跑在你自己的 Cloudflare 帳號。你的頁面用 Verc
    | `SYSTEM_PROMPT` | 每次聊天前給助理的指示 |
    | `ALLOWED_ORIGINS` | 你的網站網址，例如 `https://shop.example.com` |
 
+   填 Cloudflare 表單時：
+
+   - 如果它要你先連接 GitHub，連好之後不一定會回到這個範本，再按一次上方的按鈕就好。
+   - 每個欄位都不能留空。用不到的選填設定，保留 `none` 就行。
+   - 瀏覽器可能會自動填入存過的 email 和密碼，貼上你的設定前請先清掉。
+
 3. 在你的頁面：
 
    ```tsx

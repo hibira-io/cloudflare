@@ -38,9 +38,15 @@
    | `CHANNELS` | 登入使用者可以加入的頻道。預設 `private-user-{id},presence-*` |
    | `USER_INFO` | presence 頻道裡其他成員看得到的 token claim。預設 `name,picture` |
    | `ALLOWED_ORIGINS` | 你的網站網址，例如 `https://shop.example.com`。`*` 代表全部允許 |
-   | `PUBLISH` | 選填：登入的使用者可以透過 `/publish` 發送到哪些頻道，規則寫法同 `CHANNELS`。留空就是關閉 |
+   | `PUBLISH` | 選填：登入的使用者可以透過 `/publish` 發送到哪些頻道，規則寫法同 `CHANNELS`。`none` 就是關閉 |
    | `PUBLISH_EVENTS` | 選填：可以發送的事件名稱，例如 `message,reaction`。預設 `*` |
    | `HIBIRA_APP_ID` | 你的 app ID，有設定 `PUBLISH` 才需要 |
+
+   填 Cloudflare 表單時：
+
+   - 如果它要你先連接 GitHub，連好之後不一定會回到這個範本，再按一次上方的按鈕就好。
+   - 每個欄位都不能留空。用不到的選填設定，保留 `none` 就行。
+   - 瀏覽器可能會自動填入存過的 email 和密碼，貼上你的設定前請先清掉。
 
 3. 讓用戶端指向這個 Worker：
 
@@ -75,7 +81,7 @@
 | Cloudflare Access | `https://TEAM.cloudflareaccess.com/cdn-cgi/access/certs` | `https://TEAM.cloudflareaccess.com` | 應用程式的 AUD 標籤 |
 | 你自己的伺服器 | 它的 JWKS 網址，或設定 `JWT_SECRET` secret 改用 HS256 token | | |
 
-接受 RS256、ES256 和 HS256 token，而且 token 必須有 `exp`。還在用舊版 JWT secret 的 Supabase 專案：`JWKS_URL` 留空，改執行 `npx wrangler secret put JWT_SECRET`。Supabase 把名字放在 `user_metadata` 底下，所以 `USER_INFO` 要設成 `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`。
+接受 RS256、ES256 和 HS256 token，而且 token 必須有 `exp`。還在用舊版 JWT secret 的 Supabase 專案：`JWKS_URL` 保留 `none`，改執行 `npx wrangler secret put JWT_SECRET`。Supabase 把名字放在 `user_metadata` 底下，所以 `USER_INFO` 要設成 `name=user_metadata.full_name,avatar_url=user_metadata.avatar_url`。
 
 用 Cloudflare Access 的話，把 Worker 掛在受保護主機名稱底下的路由，例如 `admin.example.com/pusher/*`。Access 會自己在 `Cf-Access-Jwt-Assertion` header 帶上 token，用戶端不用設 `headersProvider`。
 

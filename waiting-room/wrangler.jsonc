@@ -13,25 +13,25 @@
     "PROTECT_PATHS": "/drop,/drop/*",
     // Paths under PROTECT_PATHS that load without a pass (styles, scripts, images).
     "SKIP_PATHS": "*.css,*.js,*.png,*.jpg,*.svg,*.webp,*.woff2,*.ico",
-    // Empty when the Worker runs on a route in front of your site. Set it (for
+    // none when the Worker runs on a route in front of your site. Set it (for
     // example https://shop.example.com) to send requests to that origin, such
     // as when you try the Worker on its workers.dev URL.
-    "ORIGIN": "",
-    // The waiting page's language, for example ja; empty follows the browser.
-    "HIBIRA_LANG": "",
+    "ORIGIN": "none",
+    // The waiting page's language, for example ja; none follows the browser.
+    "HIBIRA_LANG": "none",
     // "true" lets visitors through if the waiting page can't be reached.
     "FAIL_OPEN": "false",
-    // The live control panel's path, for example /hibira-admin; empty is off.
+    // The live control panel's path, for example /hibira-admin; none is off.
     // Staff sign in with their hibira.io account (see the README).
-    "ADMIN_PATH": "",
+    "ADMIN_PATH": "none",
     // Your app ID (the app page at hibira.io), needed for the control panel.
-    "HIBIRA_APP_ID": "",
+    "HIBIRA_APP_ID": "none",
     // operator, or viewer to only look. A viewer team member only looks anyway.
     "ADMIN_ROLE": "operator",
     // Optional: Cloudflare Access instead of Hibira sign-in, for example
     // acme.cloudflareaccess.com, and the Access application's AUD tag.
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM_DOMAIN": "none",
+    "ACCESS_AUD": "none"
   }
   // Put the Worker in front of your site with a route, for example:
   // "routes": [{ "pattern": "shop.example.com/drop*", "zone_name": "example.com" }]

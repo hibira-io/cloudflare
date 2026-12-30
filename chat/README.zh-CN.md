@@ -59,6 +59,12 @@
    | `ALLOWED_ORIGINS` | 可以显示聊天室的网站，例如 `https://www.example.com`；`*` 代表都可以 |
    | `ALLOW_FILES` | `true`：会员可以发送图片和文件 |
 
+   填写 Cloudflare 表单时：
+
+   - 如果它要你先连接 GitHub，连好之后不一定会回到这个模板，再点一次上方的按钮就行。
+   - 每个字段都不能留空。用不到的可选设置，保留 `none` 即可。
+   - 浏览器可能会自动填入保存过的邮箱和密码，粘贴你的设置前请先清掉。
+
 3. 复制新 Worker 的网址，例如 `https://hibira-chat.YOUR-SUBDOMAIN.workers.dev`，到 Hibira 控制台的 app 设置，加进**允许的来源**。
 4. 打开这个网址，后面加上 `/setup`。缺了什么它会告诉你，也会列出要贴到网站的那一行。网址本身就是聊天室。
 

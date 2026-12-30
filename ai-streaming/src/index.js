@@ -15,12 +15,13 @@ import { DurableObject } from 'cloudflare:workers';
 import { convertToModelMessages, createIdGenerator, streamText } from 'ai';
 import { publishUIMessageStream } from '@hibira-io/ai-sdk/server';
 import { statusPage } from './page.js';
-import { channelSafe, cors, escape, hmac, identify, isOn, json, list, originAllowed, readForm, text } from './auth.js';
+import { channelSafe, cors, escape, hmac, identify, isOn, json, list, originAllowed, readForm, settings, text } from './auth.js';
 
 const CHAT_ID = /^[A-Za-z0-9_\-=@,.;]{1,140}$/;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, vars) {
+    const env = settings(vars);
     const config = readConfig(env);
     const headers = cors(request, config);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });

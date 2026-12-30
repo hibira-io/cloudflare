@@ -18,10 +18,10 @@
     "HIBIRA_APP_ID": "",
     "HIBIRA_KEY": "",
     // Your login provider's public keys; for a shared HS256 secret leave this
-    // empty and set the JWT_SECRET secret.
-    "JWKS_URL": "",
-    "JWT_ISSUER": "",
-    "JWT_AUDIENCE": "",
+    // none and set the JWT_SECRET secret.
+    "JWKS_URL": "none",
+    "JWT_ISSUER": "none",
+    "JWT_AUDIENCE": "none",
     // @cf/... (Workers AI, no key needed), anthropic/... (ANTHROPIC_API_KEY
     // secret) or openai/... (OPENAI_API_KEY secret, OPENAI_BASE_URL for any
     // OpenAI-compatible API).

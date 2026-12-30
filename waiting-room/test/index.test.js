@@ -2,6 +2,7 @@
 // from node_modules (npm install first).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
 import worker, { isProtected, readConfig } from '../src/index.js';
 
@@ -68,4 +69,20 @@ test('cloudflare worker', async () => {
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+test('an optional setting left at none is off', async (t) => {
+  const seen = [];
+  t.mock.method(globalThis, 'fetch', async (request) => { seen.push(request.url); return new Response('origin'); });
+  const off = { HIBIRA_KEY: 'k', HIBIRA_SECRET: 's', PROTECT_PATHS: '/drop', ORIGIN: 'none', HIBIRA_LANG: 'none', ADMIN_PATH: 'none', HIBIRA_APP_ID: 'none', ACCESS_TEAM_DOMAIN: 'none', ACCESS_AUD: 'none' };
+  const open = await worker.fetch(new Request('https://shop.example.com/none'), off);
+  assert.equal(await open.text(), 'origin');
+  assert.deepEqual(seen, ['https://shop.example.com/none']);
+  const held = await worker.fetch(new Request('https://shop.example.com/drop', { headers: { accept: 'text/html' } }), off);
+  assert.doesNotMatch(held.headers.get('location') || '', /none/);
+});
+
+test('Cloudflare\'s form: only what everyone fills in starts empty, the rest says none', () => {
+  const vars = [...readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8').matchAll(/"([A-Z_]+)": "(.*?)"/g)];
+  assert.deepEqual(vars.filter(([, , value]) => !value).map(([, name]) => name), ['HIBIRA_KEY']);
 });

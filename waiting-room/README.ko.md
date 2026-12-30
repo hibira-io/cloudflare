@@ -33,9 +33,15 @@
    | `HIBIRA_ROOM` | 방 이름. 기본값 `presale` |
    | `PROTECT_PATHS` | 패스가 필요한 경로, 쉼표로 구분, `*`는 무엇이든 일치. 기본값 `/drop,/drop/*` |
    | `SKIP_PATHS` | 패스 없이 불러올 수 있는 경로(스타일, 이미지 등) |
-   | `ORIGIN` | 경로(3단계)를 쓸 때는 비워 둡니다. `workers.dev` 주소로 먼저 시험할 때 설정 |
-   | `HIBIRA_LANG` | 대기 페이지 언어(예: `ja`). 비우면 브라우저를 따릅니다 |
+   | `ORIGIN` | 경로(3단계)를 쓸 때는 `none` 그대로 둡니다. `workers.dev` 주소로 먼저 시험할 때 설정 |
+   | `HIBIRA_LANG` | 대기 페이지 언어(예: `ja`). `none`이면 브라우저를 따릅니다 |
    | `FAIL_OPEN` | `true`면 대기 페이지에 닿을 수 없을 때 방문자를 통과시킵니다 |
+
+   Cloudflare 양식에서:
+
+   - 먼저 GitHub 연결을 요청하면, 연결한 뒤 이 템플릿으로 돌아오지 않을 수 있습니다. 위의 버튼을 다시 누르세요.
+   - 비워 둘 수 있는 항목은 없습니다. 쓰지 않는 선택 설정은 `none` 그대로 두세요.
+   - 브라우저가 저장된 이메일과 비밀번호를 자동으로 채울 수 있습니다. 지운 다음 내 값을 붙여 넣으세요.
 
 3. Worker를 사이트 앞에 둡니다. Worker의 **Settings → Domains & Routes**에서 내 zone에 `shop.example.com/drop*` 같은 경로를 추가하세요. 그 경로의 요청만 Worker를 거치므로 사이트의 나머지 부분에는 추가 비용이 없습니다.
 
@@ -67,7 +73,7 @@ Worker는 내 도메인에서 대기실의 실시간 컨트롤 패널도 제공�
 
 | 설정 | 입력할 내용 |
 | --- | --- |
-| `ADMIN_PATH` | 패널 경로. 예: `/hibira-admin`. 비우면 꺼집니다 |
+| `ADMIN_PATH` | 패널 경로. 예: `/hibira-admin`. `none`이면 꺼집니다 |
 | `HIBIRA_APP_ID` | 앱 페이지의 앱 ID |
 | `ADMIN_ROLE` | `operator`(기본) 또는 `viewer`. 팀의 viewer는 어느 쪽이든 보기만 가능 |
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | 선택: Hibira 로그인 대신 Cloudflare Access를 사용합니다. 팀 도메인(`acme.cloudflareaccess.com`)과 Access 애플리케이션의 AUD 태그. Access를 통과한 모든 사람은 `ADMIN_ROLE`을 받습니다 |
