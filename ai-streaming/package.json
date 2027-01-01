@@ -10,10 +10,10 @@
     "test": "node --import ./test/register.js --test test/*.test.js"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.128",
-    "@ai-sdk/openai": "^4.0.144",
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@ai-sdk/openai": "^4.0.145",
     "@hibira-io/ai-sdk": "^0.1.1",
-    "ai": "^7.1.20",
+    "ai": "^7.1.21",
     "workers-ai-provider": "^4.0.1"
   },
   "devDependencies": {
